@@ -10,7 +10,6 @@ import {CARDS, SEVERITY} from './rules.js';
 import {formatRate} from './standby.js';
 
 const VERTICAL = Clutter.Orientation.VERTICAL;
-const POSITION_GLYPH = {1: '↖', 2: '↙', 3: '↗', 4: '↘'};
 
 export const STATUS_ICON = {
     error: 'dialog-error-symbolic',
@@ -44,6 +43,18 @@ export function staticItem(child, styleClass = null) {
     return item;
 }
 
+/** Lage eines Slots als Pfeil: links/rechts, oben (vorderster Eintrag)/unten (letzter)/Mitte. */
+function positionGlyph(s, sides) {
+    const left = sides.left.includes(s);
+    const col = left ? sides.left : sides.right;
+    const i = col.indexOf(s);
+    if (i === 0)
+        return left ? '↖' : '↗';
+    if (i === col.length - 1)
+        return left ? '↙' : '↘';
+    return left ? '←' : '→';
+}
+
 /** Kurzfassung für Untertitel (Schnelleinstellungen): „Alles optimal“, „1 Problem“ … */
 export function summary(findings) {
     const problems = findings.filter(f => f.severity !== SEVERITY.INFO).length;
@@ -70,16 +81,29 @@ export class ContentRenderer {
     }
 
     fill(section, result, {onSettings = null} = {}) {
-        const {slots, findings, layout, warnings, standby} = result;
+        const {slots, findings, layout, warnings, standby, sides} = result;
         section.removeAll();
+
+        if (result.unsupported) {
+            const box = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-unsupported'});
+            box.add_child(label('Dieses Modell wird noch nicht unterstützt', 'fpa-unsupported-title', {wrap: true}));
+            box.add_child(label(result.unsupported, 'fpa-note', {wrap: true}));
+            box.add_child(label('Ein Profil lässt sich mit tools/probe.py erstellen – siehe README.', 'fpa-note', {wrap: true}));
+            const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
+            card.add_child(box);
+            if (onSettings)
+                card.add_child(this._settingsButton(onSettings));
+            section.addMenuItem(staticItem(card, 'fpa-card-item'));
+            return;
+        }
 
         for (const w of warnings)
             section.addMenuItem(staticItem(label(w, 'fpa-note fpa-warning', {wrap: true, expand: true}), 'fpa-card-item'));
 
         const style = this._settings.get_string('popup-layout');
-        const view = style === 'list' ? this._list(slots, findings)
-            : style === 'laptop' ? this._laptop(slots, findings)
-                : this._tiles(slots, findings);
+        const view = style === 'list' ? this._list(slots, findings, sides)
+            : style === 'laptop' ? this._laptop(slots, findings, sides)
+                : this._tiles(slots, findings, sides);
         // Wie bei mpris-label: Zahnrad als letztes Element der Inhaltszeile, oben ausgerichtet.
         const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
         view.x_expand = true;
@@ -147,7 +171,7 @@ export class ContentRenderer {
     }
 
     // Layout: Laptop-Skizze – Slots sitzen an ihrer echten Position.
-    _laptop(slots, findings) {
+    _laptop(slots, findings, sides) {
         const row = new St.BoxLayout({style_class: 'fpa-laptop', x_expand: true, x_align: Clutter.ActorAlign.CENTER});
         const side = (ids, left) => {
             const col = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-laptop-side', x_expand: true});
@@ -177,21 +201,21 @@ export class ContentRenderer {
         };
         const body = new St.BoxLayout({style_class: 'fpa-laptop-body', orientation: VERTICAL});
         body.add_child(new St.Widget({style_class: 'fpa-laptop-touchpad', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END, y_expand: true}));
-        row.add_child(side([1, 2], true));
+        row.add_child(side(sides.left, true));
         row.add_child(body);
-        row.add_child(side([3, 4], false));
+        row.add_child(side(sides.right, false));
         return row;
     }
 
     // Layout: Kompakte Liste – eine Zeile pro Slot, Probleme direkt in der Zeile.
-    _list(slots, findings) {
+    _list(slots, findings, sides) {
         const list = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-list'});
-        for (const s of [1, 2, 3, 4]) {
+        for (const s of [...sides.left, ...sides.right]) {
             const slot = slots[s];
             const own = findings.filter(f => f.slot === s);
             const status = slotStatus(slot, own);
             const row = new St.BoxLayout({style_class: 'fpa-list-row', x_expand: true});
-            row.add_child(label(`${s} ${POSITION_GLYPH[s]}`, 'fpa-list-pos'));
+            row.add_child(label(`${s} ${positionGlyph(s, sides)}`, 'fpa-list-pos'));
             row.add_child(this._cardIcon(slot, status));
             row.add_child(label(this._name(slot), `fpa-list-name${slot.card ? '' : ' fpa-dim'}`));
             const sub = this._subline(slot, 'fpa-list-detail');
@@ -213,9 +237,9 @@ export class ContentRenderer {
     }
 
     // Layout: flache Kacheln 2×2 in Laptop-Anordnung.
-    _tiles(slots, findings) {
+    _tiles(slots, findings, sides) {
         const grid = new St.BoxLayout({style_class: 'fpa-tiles', x_expand: true});
-        for (const column of [[1, 2], [3, 4]]) {
+        for (const column of [sides.left, sides.right]) {
             const col = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-tiles-col'});
             for (const s of column) {
                 const slot = slots[s];
@@ -242,14 +266,14 @@ export class ContentRenderer {
 }
 
 /**
- * Slots für die Top-Bar: vier Kartensymbole (links 1/2, rechts 3/4).
+ * Slots für die Top-Bar: ein Kartensymbol je Slot, linke und rechte Seite getrennt.
  * Stile: plain (ohne Rahmen), pill (Rahmen), dots (neutrale Symbole, Statuspunkt darunter).
  */
-export function buildPanelPorts(ext, box, slots, findings, style) {
+export function buildPanelPorts(ext, box, slots, findings, style, sides) {
     box.destroy_all_children();
     box.style_class = `fpa-panel-ports fpa-panel-${style}`;
-    for (const group of [[1, 2], [3, 4]]) {
-        if (group[0] === 3)
+    for (const group of [sides.left, sides.right]) {
+        if (group === sides.right)
             box.add_child(new St.Widget({style_class: 'fpa-panel-divider', y_align: Clutter.ActorAlign.CENTER}));
         const g = new St.BoxLayout({style_class: 'fpa-panel-group'});
         for (const s of group) {

@@ -12,14 +12,18 @@ Pro physischem Slot wird ermittelt:
   - DisplayPort-Alt-Mode (mit HDMI-Karte),
   - angebotener Strom (Source-Capabilities, 1500 mA / 3000 mA).
 
-Ergebnis: Zusammenfassung + Vorschlag für extension/slotmap.json unter
-diagnostics/probe-<zeitstempel>/.
+Ergebnis: Zusammenfassung + Modellprofil-Entwurf (modell-entwurf.json) unter
+diagnostics/probe-<zeitstempel>/. Bei einem bekannten Modell (extension/models/,
+~/.config/framework-port-advisor/models/) kommen Slot-Namen und -Nummern aus dessen
+Profil; bei einem neuen Modell sind die Matrix-Felder (display, usb, usbAHighPower)
+mit null vorbelegt und müssen aus Frameworks Knowledge Base ergänzt werden.
 
 Nur Standardbibliothek, kein Root.
 
     ./tools/probe.py                       # Karten im Menü wählen
     ./tools/probe.py ethernet hdmi usb-a   # direkt mit diesen Karten
     ./tools/probe.py --slots 2,4 sd        # nur bestimmte Slots
+    ./tools/probe.py --slots 1,2,3,4,5,6   # neues Modell mit 6 Slots
 """
 
 from __future__ import annotations
@@ -37,7 +41,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diagnose as dg  # noqa: E402
 
-SLOTS = {1: "oben links", 2: "unten links", 3: "oben rechts", 4: "unten rechts"}
+# Slot-Nummer → Bezeichnung; wird in main() aus dem passenden Modellprofil gefüllt.
+SLOTS: dict[int, str] = {}
+MODEL_DIRS = [dg.REPO_ROOT / "extension" / "models",
+              Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "framework-port-advisor" / "models"]
+
+
+def find_model(product: str | None) -> dict | None:
+    """Modellprofil zum DMI-Produktnamen (eigene Profile überschreiben mitgelieferte)."""
+    found = None
+    for d in MODEL_DIRS:
+        for f in sorted(d.glob("*.json")) if d.is_dir() else []:
+            try:
+                m = json.loads(f.read_text())
+            except (OSError, ValueError):
+                continue
+            if product and product in m.get("match", []):
+                found = m
+    return found
 
 CARDS = {
     "ethernet": ("Ethernet-Karte", "USB 3 – zeigt den SuperSpeed-Port"),
@@ -453,7 +474,9 @@ def print_result(card: str, info: dict, dp: bool | None, verbose: bool) -> None:
         print(dim("     USB-A-Karte belegt den Type-C-Port auch ohne Gerät (VBUS an)."))
 
 
-def build_slotmap(results: list[dict]) -> tuple[dict, list[str]]:
+def build_model_draft(results: list[dict], base: dict | None, product: str | None,
+                      outdir: Path) -> tuple[dict, list[str]]:
+    """Messergebnisse zu einem Modellprofil-Entwurf (Format von extension/models/*.json)."""
     warnings = []
     slots: dict[int, dict] = {}
     for r in results:
@@ -468,7 +491,7 @@ def build_slotmap(results: list[dict]) -> tuple[dict, list[str]]:
         if r["card"] == "hdmi" and r["dp"] is not None:
             s["displayport"] = r["dp"]
 
-    out_slots, typec_map = {}, {}
+    typec_map = {}
     for slot in sorted(slots):
         s = slots[slot]
         if len(s["typec_ports"]) != 1:
@@ -479,22 +502,34 @@ def build_slotmap(results: list[dict]) -> tuple[dict, list[str]]:
             if p in typec_map and typec_map[p] != slot:
                 warnings.append(f"{p} wurde Slot {typec_map[p]} und Slot {slot} zugeordnet")
             typec_map[p] = slot
-        out_slots[str(slot)] = {
-            "label": SLOTS[slot],
-            "typec_port": next(iter(s["typec_ports"])) if len(s["typec_ports"]) == 1 else None,
-            "usb_root_ports": sorted(s["usb_root_ports"], key=dg.natural_key),
-            "controller": next(iter(s["controllers"]), None),
-            "controller_type": next(iter(s["controllers"].values()), None),
-            "max_speed_seen_mbit": s["max_speed_mbit"] or None,
-            "displayport_altmode": s["displayport"],
-            "tested_with": s["cards"],
-        }
-    slotmap = {
-        "_comment": "Vorschlag von tools/probe.py – prüfen und nach extension/slotmap.json übernehmen",
-        "ports": {p: typec_map[p] for p in sorted(typec_map, key=dg.natural_key)},
-        "slots": out_slots,
+
+    draft = json.loads(json.dumps(base)) if base else {
+        "id": "TODO-modell-id",
+        "name": f"Framework {product}" if product else "TODO",
+        "match": [product] if product else ["TODO"],
+        "source": {"title": "TODO: Frameworks KB-Artikel „Erweiterungskartenfunktionalität“", "url": "TODO", "date": "TODO"},
+        "sides": {"left": "TODO", "right": "TODO"},
+        "current": {"defaultMa": 1500, "highMa": 3000, "highPowerPorts": 1},
+        "chargerMinW": 45,
+        "slots": {},
     }
-    return slotmap, warnings
+    draft["measured"] = str(outdir.relative_to(dg.REPO_ROOT)) if outdir.is_relative_to(dg.REPO_ROOT) else str(outdir)
+    for slot in sorted(slots):
+        s = slots[slot]
+        entry = draft["slots"].setdefault(str(slot), {
+            "label": SLOTS.get(slot, f"Slot {slot}"),
+            "charging": True, "display": None, "usb": None, "usbAHighPower": None,
+        })
+        entry["typecPort"] = next(iter(s["typec_ports"])) if len(s["typec_ports"]) == 1 else None
+        entry["usbRootPorts"] = sorted(s["usb_root_ports"], key=dg.natural_key)
+        # Hinweise aus der Messung (nicht Teil des Profils, nur zum Ausfüllen der Matrix)
+        draft.setdefault("_messung", {})[str(slot)] = {
+            "controller": ctrl_short(next(iter(s["controllers"].values()), None)),
+            "maxMbit": s["max_speed_mbit"] or None,
+            "displayAltMode": s["displayport"],
+            "karten": s["cards"],
+        }
+    return draft, warnings
 
 
 # --------------------------------------------------------------------------
@@ -574,36 +609,52 @@ def finish(results: list[dict], log: list[str], outdir: Path,
         print("Keine Ergebnisse.")
         (outdir / "log.txt").write_text("\n".join(log) + "\n")
         return 1
-    slotmap, warnings = build_slotmap(results)
+    draft, warnings = build_model_draft(results, MODEL, PRODUCT, outdir)
     for s in slots or []:
         if not any(r["slot"] == s for r in results):
-            warnings.append(f"Slot {s} ({SLOTS[s]}): mit keiner Karte etwas erkannt – Slot prüfen!")
+            warnings.append(f"Slot {s} ({SLOTS.get(s, '?')}): mit keiner Karte etwas erkannt – Slot prüfen!")
     for c in cards or []:
         if not any(r["card"] == c for r in results):
             warnings.append(f"{CARDS[c][0]}: in keinem Slot erkannt – Karte prüfen!")
 
     print(f"{'Slot':<17}{'Type-C':<8}{'USB-Ports':<25}{'Ctrl':<7}{'max Mbit/s':<11}{'DP':<5}")
-    for slot, s in slotmap["slots"].items():
-        dp = {True: "ja", False: "nein", None: "?"}[s["displayport_altmode"]]
-        print(f"{slot + ' ' + s['label']:<17}{s['typec_port'] or '?':<8}"
-              f"{', '.join(s['usb_root_ports']) or '-':<25}{ctrl_short(s['controller_type']):<7}"
-              f"{s['max_speed_seen_mbit'] or '-'!s:<11}{dp:<5}")
+    for slot, m in draft["_messung"].items():
+        s = draft["slots"][slot]
+        dp = {True: "ja", False: "nein", None: "?"}[m["displayAltMode"]]
+        print(f"{slot + ' ' + s['label']:<17}{s['typecPort'] or '?':<8}"
+              f"{', '.join(s['usbRootPorts']) or '-':<25}{m['controller']:<7}"
+              f"{m['maxMbit'] or '-'!s:<11}{dp:<5}")
     for w in warnings:
         print(yellow(f"! {w}"))
 
-    (outdir / "slotmap-vorschlag.json").write_text(json.dumps(slotmap, indent=2, ensure_ascii=False) + "\n")
+    (outdir / "modell-entwurf.json").write_text(json.dumps(draft, indent=2, ensure_ascii=False) + "\n")
     (outdir / "ergebnisse.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     (outdir / "log.txt").write_text("\n".join(log + [""] + [f"WARNUNG: {w}" for w in warnings]) + "\n")
     rel = outdir.relative_to(dg.REPO_ROOT) if outdir.is_relative_to(dg.REPO_ROOT) else outdir
     print(f"\nGespeichert in {rel}/")
+    if MODEL:
+        print(dim(f"Profil „{MODEL['name']}“ als Grundlage – modell-entwurf.json enthält die gemessenen Ports."))
+    else:
+        print(yellow("Neues Modell: In modell-entwurf.json die TODO-/null-Felder aus Frameworks Knowledge Base "
+                     "ergänzen, „_messung“ entfernen und nach ~/.config/framework-port-advisor/models/ kopieren."))
     return 0 if not warnings else 2
 
 
+MODEL: dict | None = None
+PRODUCT: str | None = None
+
+
 def main() -> int:
-    global SETTLE
+    global SETTLE, MODEL, PRODUCT
+    PRODUCT = dg.read(dg.SYS_DMI / "product_name")
+    MODEL = find_model(PRODUCT)
+    if MODEL:
+        SLOTS.update({int(k): v["label"] for k, v in MODEL["slots"].items()})
+    default_slots = ",".join(str(k) for k in sorted(SLOTS)) or "1,2,3,4"
     ap = argparse.ArgumentParser(description="Interaktiver Slot-Test: führt automatisch durchs Umstecken.")
     ap.add_argument("cards", nargs="*", help=f"Testkarten in Reihenfolge: {', '.join(CARDS)}")
-    ap.add_argument("--slots", default="1,2,3,4", help="zu testende Slots (Standard: 1,2,3,4)")
+    ap.add_argument("--slots", default=default_slots,
+                    help=f"zu testende Slots (Standard: {default_slots}; bei neuen Modellen z. B. 1,2,3,4,5,6)")
     ap.add_argument("--settle", type=float, default=SETTLE,
                     help=f"Sekunden Ruhe nach dem Einstecken (Standard: {SETTLE})")
     ap.add_argument("-v", "--verbose", action="store_true", help="Geräte und Stromdaten je Schritt zeigen")
@@ -614,13 +665,16 @@ def main() -> int:
         ap.error(f"unbekannte Karte(n): {', '.join(bad)} – erlaubt: {', '.join(CARDS)}")
     try:
         slots = [int(s) for s in args.slots.split(",") if s.strip()]
-        if not slots or any(s not in SLOTS for s in slots):
+        if not slots or any(not 1 <= s <= 12 for s in slots) or (MODEL and any(s not in SLOTS for s in slots)):
             raise ValueError
     except ValueError:
         ap.error("--slots erwartet z. B. 1,2,3,4")
     SETTLE = args.settle
+    for s in slots:
+        SLOTS.setdefault(s, f"Slot {s}")
 
     print(bold("framework-port-advisor – interaktiver Slot-Test"))
+    print(dim(f"  Modell: {MODEL['name'] if MODEL else f'{PRODUCT or "unbekannt"} (noch kein Profil)'}"))
     print(dim("  " + " · ".join(f"{n} = {label}" for n, label in SLOTS.items())) + "\n")
     try:
         cards = args.cards or choose_cards()

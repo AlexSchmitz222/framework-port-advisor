@@ -1,8 +1,9 @@
-// Kartenerkennung: sysfs-Schnappschuss + slotmap → Zustand für rules.js.
+// Kartenerkennung: sysfs-Schnappschuss + Modellprofil → Zustand für rules.js.
 //
 // Reines ES-Modul ohne GNOME-Importe (testbar mit node).
 //
-// Erkennungsmerkmale, gemessen mit tools/probe.py (diagnostics/probe-20261128-221915):
+// Erkennungsmerkmale der Karten, gemessen auf dem Laptop 13 (AMD Ryzen 7040) mit tools/probe.py
+// (diagnostics/probe-20261128-221915). Die Karten selbst sind modellübergreifend dieselben:
 //   HDMI      32ac:0002 – USB-Gerät nur ~2 s nach dem Einstecken sichtbar, danach nur noch
 //             ein Type-C-Partner, der 680 mA anfordert
 //   SD        32ac:0009 – nur sichtbar, wenn eine SD-Karte/ein Adapter steckt
@@ -11,7 +12,8 @@
 //   USB-C     ohne angeschlossenes Gerät unsichtbar
 //   DP-Alt-Mode wird von der Firmware nicht gemeldet → Display-Karten am Typ erkennen.
 
-import {CARDS, CURRENT, SLOT_IDS, SLOTS} from './rules.js';
+import {CARDS} from './rules.js';
+import {slotIds} from './model.js';
 
 export const KNOWN_USB = Object.freeze({
     '32ac:0002': {card: 'hdmi'},
@@ -45,24 +47,25 @@ const DISPLAY_CARD_MAX_MA = 1000;
  *   typec: {port0: {partner, powerRole: 'source'|'sink', offeredMa, partnerPd, partnerSinkMa, altmodes: [svid]}},
  *   usb:   [{name: '5-1', id: '32ac:0002', product, speed, rootPort: 'usb5-port1'}],
  *   psy:   {port0: {online, voltageUv, currentMaxUa}},
- *   product: 'Laptop 13 (AMD Ryzen 7040Series)',
+ *   product: 'Laptop 13 (AMD Ryzen 7040Series)',   // DMI, zur Wahl des Modellprofils
  * }
  *
+ * model:  Modellprofil (model.js) – liefert je Slot typecPort und usbRootPorts.
  * memory: {slot: {card, sig}} – merkt sich z. B. die HDMI-Karte, nachdem ihr USB-Gerät verschwunden ist.
  *         sig = Strommerkmal des Type-C-Partners; ändert es sich, verfällt die Erinnerung.
  *
  * @returns {{state, memory, slots: Object<number, {card, label, confidence, details: string[]}>}}
  */
-export function detect(snapshot, slotmap, memory = {}) {
+export function detect(snapshot, model, memory = {}) {
     const newMemory = {...memory};
     const stateSlots = {};
     const view = {};
 
-    for (const s of SLOT_IDS) {
-        const map = slotmap.slots?.[String(s)];
-        const port = map?.typec_port;
-        const t = port ? snapshot.typec?.[port] : null;
-        const rootPorts = new Set(map?.usb_root_ports ?? []);
+    for (const s of slotIds(model)) {
+        const map = model.slots[s];
+        const port = map.typecPort;
+        const t = snapshot.typec?.[port] ?? null;
+        const rootPorts = new Set(map.usbRootPorts);
         const devs = (snapshot.usb ?? []).filter(d => rootPorts.has(d.rootPort));
         const psy = port ? snapshot.psy?.[port] : null;
 
@@ -159,14 +162,15 @@ export function detect(snapshot, slotmap, memory = {}) {
         // Angebotener Strom: „max 1,5 A“, wenn der Port weniger als 3 A anbietet;
         // „3 A“, wenn ein Gerät hier mehr als 1,5 A bekommt (belegt das Budget).
         let current = null;
-        if (!device.laptopIsSink && device.offeredMa !== null && device.offeredMa < CURRENT.highMa)
+        const C = model.current;
+        if (!device.laptopIsSink && device.offeredMa !== null && device.offeredMa < C.highMa)
             current = {text: `max ${fmt(device.offeredMa / 1000, 1)} A`, level: 'limited'};
-        else if (device.laptopIsSource && (device.requestedMa ?? 0) > CURRENT.defaultMa)
-            current = {text: `${fmt(CURRENT.highMa / 1000, 0)} A`, level: 'high'};
+        else if (device.laptopIsSource && (device.requestedMa ?? 0) > C.defaultMa)
+            current = {text: `${fmt(C.highMa / 1000, 0)} A`, level: 'high'};
         if (current?.level === 'high' && kind === 'device')
             detail = null;      // sonst „3,0 A · 3 A“
         view[s] = {
-            card, label, confidence, details, capabilities: capabilities(s),
+            card, label, confidence, details,
             kind, name: KINDS[kind].name, icon: KINDS[kind].icon, guess: confidence === 'vermutet', detail, current,
         };
     }
@@ -174,16 +178,6 @@ export function detect(snapshot, slotmap, memory = {}) {
     return {state: {slots: stateSlots}, memory: newMemory, slots: view};
 }
 
-export function capabilities(s) {
-    const c = SLOTS[s];
-    return [c.usb === 'usb4' ? 'USB4' : 'USB 3.2', c.display ? 'Display' : 'kein Display', 'Laden'].join(' · ');
-}
-
 function fmt(n, digits) {
     return n.toLocaleString('de-DE', {minimumFractionDigits: digits, maximumFractionDigits: digits});
-}
-
-/** Prüft, ob die slotmap zum Gerät passt. */
-export function slotmapMatches(snapshot, slotmap) {
-    return !slotmap.model || !snapshot.product || slotmap.model === snapshot.product;
 }

@@ -1,0 +1,79 @@
+{
+  "id": "laptop13-amd7040",
+  "name": "Framework Laptop 13 (AMD Ryzen 7040)",
+  "match": [
+    "Laptop 13 (AMD Ryzen 7040Series)"
+  ],
+  "source": {
+    "title": "Erweiterungskartenfunktionalität auf dem Framework Laptop 13 (AMD Ryzen 7040 Serie)",
+    "url": "https://knowledgebase.frame.work/de/erweiterungskartenfunktionalitat-auf-dem-framework-laptop-13-(amd-ryzentm-7040-serie)-SkrVx7gAh",
+    "date": "2026-01-21"
+  },
+  "measured": "diagnostics/probe-20261128-221915",
+  "sides": {
+    "left": [
+      1,
+      2
+    ],
+    "right": [
+      3,
+      4
+    ]
+  },
+  "current": {
+    "defaultMa": 1500,
+    "highMa": 3000,
+    "highPowerPorts": 1
+  },
+  "chargerMinW": 45,
+  "slots": {
+    "1": {
+      "label": "oben links",
+      "charging": true,
+      "display": true,
+      "usb": "usb4",
+      "usbAHighPower": true,
+      "typecPort": "port3",
+      "usbRootPorts": [
+        "usb7-port1",
+        "usb8-port1"
+      ]
+    },
+    "2": {
+      "label": "unten links",
+      "charging": true,
+      "display": false,
+      "usb": "usb3.2",
+      "usbAHighPower": false,
+      "typecPort": "port2",
+      "usbRootPorts": [
+        "usb1-port2",
+        "usb2-port2"
+      ]
+    },
+    "3": {
+      "label": "oben rechts",
+      "charging": true,
+      "display": true,
+      "usb": "usb4",
+      "usbAHighPower": true,
+      "typecPort": "port0",
+      "usbRootPorts": [
+        "usb5-port1",
+        "usb6-port1"
+      ]
+    },
+    "4": {
+      "label": "unten rechts",
+      "charging": true,
+      "display": true,
+      "usb": "usb3.2",
+      "usbAHighPower": false,
+      "typecPort": "port1",
+      "usbRootPorts": [
+        "usb1-port1",
+        "usb2-port1"
+      ]
+    }
+  }
+}

@@ -8,6 +8,9 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import * as store from './store.js';
+import {matchModel} from './model.js';
+import {loadModels, userModelDir} from './models.js';
+import {readAttr} from './sysfs.js';
 import {formatRate, layoutLabel, summarize} from './standby.js';
 
 const LAYOUTS = [
@@ -49,6 +52,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
 
     _generalPage(settings) {
         const page = new Adw.PreferencesPage({title: 'Allgemein', icon_name: 'preferences-system-symbolic'});
+        page.add(this._deviceGroup());
 
         const look = new Adw.PreferencesGroup({title: 'Darstellung'});
         look.add(this._combo(settings, 'popup-layout', LAYOUTS, 'Layout', 'Anordnung der Slots im Menü'));
@@ -73,6 +77,36 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
             'Melden, wenn beim Einstecken ein neues Problem entsteht'));
         page.add(hints);
         return page;
+    }
+
+    _deviceGroup() {
+        const root = GLib.getenv('FPA_SYSFS_ROOT') || '/sys';   // Entwicklung: nachgebauter sysfs-Baum
+        const product = readAttr(`${root}/class/dmi/id/product_name`) ?? 'unbekannt';
+        const model = matchModel(loadModels(this.path), product);
+        const group = new Adw.PreferencesGroup({title: 'Gerät'});
+        if (!model) {
+            group.set_description('Für dieses Modell gibt es noch kein Profil – die Extension gibt deshalb keine Ratschläge.');
+            group.add(new Adw.ActionRow({title: 'Nicht unterstützt', subtitle: product, subtitle_selectable: true}));
+            group.add(new Adw.ActionRow({
+                title: 'Eigenes Profil',
+                subtitle: `Mit tools/probe.py erstellen und unter ${userModelDir()} ablegen (siehe README).`,
+                subtitle_selectable: true,
+            }));
+            return group;
+        }
+        group.add(new Adw.ActionRow({
+            title: model.name,
+            subtitle: `${model.origin === 'eigenes Profil' ? 'Eigenes Profil' : 'Mitgeliefertes Profil'} · ${Object.keys(model.slots).length} Slots`,
+        }));
+        if (model.source?.url) {
+            const row = new Adw.ActionRow({
+                title: 'Port-Matrix von Framework',
+                subtitle: model.source.date ? `Stand ${model.source.date}` : '',
+            });
+            row.add_suffix(new Gtk.LinkButton({uri: model.source.url, label: 'Öffnen', valign: Gtk.Align.CENTER}));
+            group.add(row);
+        }
+        return group;
     }
 
     _switch(settings, key, title, subtitle) {

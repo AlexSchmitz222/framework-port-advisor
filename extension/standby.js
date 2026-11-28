@@ -4,7 +4,6 @@
 // dem Standby einen Punkt fest (Zeit, Akku-%, Netzteil, Belegung) und nach dem
 // Aufwachen einen zweiten; measurement() macht daraus einen Datensatz.
 
-import {SLOT_IDS} from './rules.js';
 import {KINDS} from './detect.js';
 
 /** Kürzere Standbys sind zu ungenau (Akku-Auflösung, Aufwachphase). */
@@ -13,14 +12,16 @@ export const MIN_HOURS = 0.25;
 /** Wachzeit zwischen den Messpunkten (gesperrt, aber nicht im Standby), die noch toleriert wird. */
 export const MAX_AWAKE_HOURS = 1 / 6;
 
-/** Belegung als Schlüssel, z. B. '1:usb-a 2:empty 3:hdmi 4:empty'. */
+/** Belegung als Schlüssel, z. B. '1:usb-a 2:empty 3:hdmi 4:empty' (kinds: {slot: kind} aller Slots). */
 export function layoutKey(kinds) {
-    return SLOT_IDS.map(s => `${s}:${kinds[s] ?? 'empty'}`).join(' ');
+    return Object.keys(kinds).map(Number).sort((a, b) => a - b)
+        .map(s => `${s}:${kinds[s] ?? 'empty'}`).join(' ');
 }
 
 /** Lesbare Belegung, z. B. 'USB-A in 1 · HDMI in 3' (leere Slots weggelassen). */
 export function layoutLabel(key) {
     const parts = key.split(' ')
+        .filter(Boolean)
         .map(p => p.split(':'))
         .filter(([, kind]) => kind !== 'empty')
         .map(([slot, kind]) => `${KINDS[kind]?.name ?? kind} in ${slot}`);

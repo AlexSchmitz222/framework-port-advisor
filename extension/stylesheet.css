@@ -285,3 +285,12 @@
 .fpa-standby {
     color: rgba(127, 127, 127, 1);
 }
+
+.fpa-unsupported {
+    spacing: 4px;
+    max-width: 22em;
+}
+
+.fpa-unsupported-title {
+    font-weight: bold;
+}

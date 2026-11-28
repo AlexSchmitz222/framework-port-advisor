@@ -1,10 +1,10 @@
 {
   "uuid": "framework-port-advisor@alexschmitz222.github.io",
   "name": "Framework Port Advisor",
-  "description": "Zeigt, welche Erweiterungskarte beim Framework Laptop 13 (AMD Ryzen 7040) in welchen Slot gehört – nach Frameworks Port-Matrix (Display, USB4, USB-A-Standby, 3-A-Budget) – und schlägt eine bessere Belegung vor.",
+  "description": "Zeigt beim Framework Laptop, welche Erweiterungskarte in welchen Slot gehört – nach Frameworks Port-Matrix (Display, USB4, USB-A-Standby, Strombudget) –, warnt bei Problemen, misst den Standby-Verbrauch und schlägt eine bessere Belegung vor. Unterstützte Modelle: siehe README.",
   "shell-version": [
     "50"
   ],
-  "version-name": "0.2.0",
+  "version-name": "0.3.0",
   "settings-schema": "org.gnome.shell.extensions.framework-port-advisor"
 }

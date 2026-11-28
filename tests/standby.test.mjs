@@ -8,7 +8,7 @@ const point = (wallH, monoH, percent, {kinds = {1: 'usb-a', 3: 'hdmi'}, ac = fal
     ({wall: wallH * H, mono: monoH * H, percent, ac, kinds, boot});
 
 test('Belegungsschlüssel und lesbare Form', () => {
-    const key = layoutKey({1: 'usb-a', 3: 'hdmi'});
+    const key = layoutKey({1: 'usb-a', 2: 'empty', 3: 'hdmi', 4: 'empty'});
     assert.equal(key, '1:usb-a 2:empty 3:hdmi 4:empty');
     assert.equal(layoutLabel(key), 'USB-A in 1 · HDMI in 3');
     assert.equal(layoutLabel(layoutKey({})), 'alle Slots leer');

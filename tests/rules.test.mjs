@@ -1,7 +1,12 @@
 // Tests für extension/rules.js – ausführen mit:  node --test tests/
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {evaluate, suggestLayout} from '../extension/rules.js';
+import {readFileSync} from 'node:fs';
+import {evaluate as evaluateFor, suggestLayout as suggestLayoutFor} from '../extension/rules.js';
+
+const M = JSON.parse(readFileSync(new URL('../extension/models/laptop13-amd7040.json', import.meta.url)));
+const evaluate = st => evaluateFor(st, M);
+const suggestLayout = st => suggestLayoutFor(st, M);
 
 const state = slots => ({slots});
 const ids = findings => findings.map(f => `${f.id}@${f.slot}`);

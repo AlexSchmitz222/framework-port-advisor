@@ -13,8 +13,10 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
-import {SEVERITY, SLOT_IDS, evaluate, suggestLayout} from './rules.js';
-import {detect, slotmapMatches} from './detect.js';
+import {SEVERITY, evaluate, suggestLayout} from './rules.js';
+import {detect} from './detect.js';
+import {matchModel, slotIds} from './model.js';
+import {loadModels} from './models.js';
 import {readAttr, readBattery, readSnapshot} from './sysfs.js';
 import {latest, measurement} from './standby.js';
 import * as store from './store.js';
@@ -67,15 +69,15 @@ class FpaIndicator extends PanelMenu.Button {
     _render() {
         if (!this._result)
             return;
-        const {slots, findings} = this._result;
-        const portsMode = this._settings.get_boolean('panel-ports');
+        const {slots, findings, sides, unsupported} = this._result;
+        const portsMode = this._settings.get_boolean('panel-ports') && !unsupported;
         const worst = worstSeverity(findings.filter(f => f.severity !== SEVERITY.INFO));
 
         this._icon.visible = !portsMode;
         this._ports.visible = portsMode;
-        this._icon.style_class = `system-status-icon${worst ? ` fpa-${worst}` : ''}`;
+        this._icon.style_class = `system-status-icon${worst ? ` fpa-${worst}` : ''}${unsupported ? ' fpa-dim' : ''}`;
         if (portsMode)
-            buildPanelPorts(this._ext, this._ports, slots, findings, this._settings.get_string('panel-style'));
+            buildPanelPorts(this._ext, this._ports, slots, findings, this._settings.get_string('panel-style'), sides);
 
         this._renderer.fill(this._content, this._result, {
             onSettings: () => {
@@ -126,7 +128,7 @@ class FpaQuickToggle extends QuickMenuToggle {
     _render() {
         if (!this._result)
             return;
-        const text = summary(this._result.findings);
+        const text = this._result.unsupported ? 'Modell nicht unterstützt' : summary(this._result.findings);
         this.subtitle = text;
         this.checked = this._result.findings.some(f => f.severity !== SEVERITY.INFO);
         this.menu.setHeader(this._ext.gicon('fpa-laptop'), 'Erweiterungskarten', text);
@@ -160,7 +162,8 @@ class FpaQuickIndicator extends SystemIndicator {
 export default class FrameworkPortAdvisor extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._slotmap = this._loadSlotmap();
+        this._models = loadModels(this.path);
+        this._model = null;
         this._sysfsRoot = GLib.getenv('FPA_SYSFS_ROOT') || '/sys';   // Entwicklung: nachgebauter sysfs-Baum
         this._bootId = readAttr('/proc/sys/kernel/random/boot_id');
         this._memory = {};
@@ -218,7 +221,8 @@ export default class FrameworkPortAdvisor extends Extension {
         this._indicator?.destroy();
         this._indicator = null;
         this._settings = null;
-        this._slotmap = null;
+        this._models = null;
+        this._model = null;
         this._memory = null;
         this._notified = null;
         this._prevKinds = null;
@@ -246,16 +250,6 @@ export default class FrameworkPortAdvisor extends Extension {
         } else if (!want && this._quick) {
             this._quick.destroy();
             this._quick = null;
-        }
-    }
-
-    _loadSlotmap() {
-        const text = readAttr(GLib.build_filenamev([this.path, 'slotmap.json']));
-        try {
-            return JSON.parse(text);
-        } catch (e) {
-            console.error(`[${this.uuid}] slotmap.json nicht lesbar: ${e}`);
-            return {slots: {}};
         }
     }
 
@@ -287,15 +281,25 @@ export default class FrameworkPortAdvisor extends Extension {
         let result, snapshot;
         try {
             snapshot = readSnapshot(this._sysfsRoot);
-            const detected = detect(snapshot, this._slotmap, this._memory);
+            this._model = matchModel(this._models, snapshot.product);
+            if (!this._model) {
+                // Ohne Profil keine Ratschläge – die Slot-Matrix ist je Modell verschieden.
+                this._show({
+                    unsupported: snapshot.product ?? 'unbekannt',
+                    slots: {}, findings: [], layout: {moves: [], improves: false},
+                    warnings: [], standby: null, sides: {left: [], right: []},
+                }, force);
+                return;
+            }
+            const detected = detect(snapshot, this._model, this._memory);
             this._memory = detected.memory;
             result = {
                 slots: detected.slots,
-                findings: evaluate(detected.state),
-                layout: suggestLayout(detected.state),
-                warnings: slotmapMatches(snapshot, this._slotmap) ? []
-                    : [`slotmap.json gilt für „${this._slotmap.model}“, nicht für „${snapshot.product}“.`],
+                findings: evaluate(detected.state, this._model),
+                layout: suggestLayout(detected.state, this._model),
+                warnings: [],
                 standby: this._standby,
+                sides: this._model.sides,
             };
         } catch (e) {
             console.error(`[${this.uuid}] Aktualisierung fehlgeschlagen: ${e}\n${e.stack}`);
@@ -304,15 +308,20 @@ export default class FrameworkPortAdvisor extends Extension {
 
         this._trackStandby(snapshot, result);
         this._logChanges(result);
+        if (this._show(result, force))
+            this._notify(result.findings, result.slots);
+    }
 
+    /** Ergebnis anzeigen, falls es sich geändert hat; gibt true zurück, wenn neu gezeichnet wurde. */
+    _show(result, force) {
         const signature = JSON.stringify(result);
         if (!force && signature === this._lastSignature)
-            return;
+            return false;
         this._lastSignature = signature;
         this._lastResult = result;
         this._indicator.update(result);
         this._quick?.toggle.update(result);
-        this._notify(result.findings, result.slots);
+        return true;
     }
 
     // --- Standby-Messung ------------------------------------------------
@@ -327,7 +336,7 @@ export default class FrameworkPortAdvisor extends Extension {
             boot: this._bootId,
             percent: battery.percent,
             ac: snapshot.acOnline || battery.status === 'Charging',
-            kinds: Object.fromEntries(SLOT_IDS.map(s => [s, result.slots[s].kind])),
+            kinds: Object.fromEntries(slotIds(this._model).map(s => [s, result.slots[s].kind])),
         };
     }
 
@@ -360,11 +369,12 @@ export default class FrameworkPortAdvisor extends Extension {
     // --- Verlauf --------------------------------------------------------
 
     _logChanges(result) {
-        const kinds = Object.fromEntries(SLOT_IDS.map(s => [s, {kind: result.slots[s].kind, name: result.slots[s].name}]));
+        const ids = slotIds(this._model);
+        const kinds = Object.fromEntries(ids.map(s => [s, {kind: result.slots[s].kind, name: result.slots[s].name}]));
         if (this._prevKinds) {
-            for (const s of SLOT_IDS) {
+            for (const s of ids) {
                 const before = this._prevKinds[s], after = kinds[s];
-                if (before.kind === after.kind)
+                if (!before || before.kind === after.kind)
                     continue;
                 const text = after.kind === 'empty' ? `${before.name} entfernt`
                     : before.kind === 'empty' ? `${after.name} eingesteckt`
