@@ -1,0 +1,57 @@
+{
+  "_comment": "Vorschlag von tools/probe.py – prüfen und nach extension/slotmap.json übernehmen",
+  "ports": {
+    "port0": 3,
+    "port1": 4,
+    "port3": 1
+  },
+  "slots": {
+    "1": {
+      "label": "oben links",
+      "typec_port": "port3",
+      "usb_root_ports": [
+        "usb7-port1",
+        "usb8-port1"
+      ],
+      "controller": "0000:c3:00.4",
+      "controller_type": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)",
+      "max_speed_seen_mbit": 5000,
+      "displayport_altmode": false,
+      "tested_with": [
+        "ethernet",
+        "hdmi"
+      ]
+    },
+    "3": {
+      "label": "oben rechts",
+      "typec_port": "port0",
+      "usb_root_ports": [
+        "usb5-port1",
+        "usb6-port1"
+      ],
+      "controller": "0000:c3:00.3",
+      "controller_type": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)",
+      "max_speed_seen_mbit": 5000,
+      "displayport_altmode": false,
+      "tested_with": [
+        "ethernet",
+        "hdmi"
+      ]
+    },
+    "4": {
+      "label": "unten rechts",
+      "typec_port": "port1",
+      "usb_root_ports": [
+        "usb1-port1",
+        "usb2-port1"
+      ],
+      "controller": "0000:c1:00.3",
+      "controller_type": "xHCI (ohne USB4)",
+      "max_speed_seen_mbit": 5000,
+      "displayport_altmode": null,
+      "tested_with": [
+        "ethernet"
+      ]
+    }
+  }
+}

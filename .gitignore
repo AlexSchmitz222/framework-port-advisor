@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# GNOME-Shell-Extension: Build-Artefakte
+*.zip
+*.shell-extension.zip
+extension/schemas/gschemas.compiled
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

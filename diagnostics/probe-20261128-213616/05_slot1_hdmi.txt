@@ -1,0 +1,225 @@
+# framework-port-advisor diagnose
+timestamp=2026-11-28T21:36:59+01:00
+marker=slot1=hdmi
+kernel=7.0.0-44-generic
+dmi.sys_vendor=Framework
+dmi.product_name=Laptop 13 (AMD Ryzen 7040Series)
+dmi.product_version=A7
+dmi.bios_version=03.20
+dmi.bios_date=06/23/2026
+
+## Type-C-Ports (/sys/class/typec)
+
+[port0] /sys/devices/platform/USBC000:00/typec/port0
+  data_role=[host] device
+  power_operation_mode=default
+  power_role=source [sink]
+  preferred_role=
+  supported_accessory_modes=debug
+  usb_capability=usb2 [usb3]
+  usb_power_delivery_revision=3.1
+  usb_typec_revision=2.2
+  vconn_source=no
+  waiting_for_supplier=0
+  link.usb_power_delivery -> /sys/devices/platform/USBC000:00/usb_power_delivery/pd0
+  physical_location: dock=no horizontal_position=left lid=no panel=top vertical_position=upper
+  partner: (keiner)
+
+[port1] /sys/devices/platform/USBC000:00/typec/port1
+  data_role=[host]
+  power_operation_mode=default
+  power_role=source [sink]
+  preferred_role=
+  supported_accessory_modes=debug
+  usb_capability=usb2 [usb3]
+  usb_power_delivery_revision=3.1
+  usb_typec_revision=2.2
+  vconn_source=no
+  waiting_for_supplier=0
+  link.usb_power_delivery -> /sys/devices/platform/USBC000:00/usb_power_delivery/pd1
+  physical_location: dock=no horizontal_position=left lid=no panel=top vertical_position=upper
+  partner: (keiner)
+
+[port2] /sys/devices/platform/USBC000:00/typec/port2
+  data_role=[host]
+  power_operation_mode=default
+  power_role=source [sink]
+  preferred_role=
+  supported_accessory_modes=debug
+  usb_capability=usb2 [usb3]
+  usb_power_delivery_revision=3.1
+  usb_typec_revision=2.2
+  vconn_source=no
+  waiting_for_supplier=0
+  link.usb_power_delivery -> /sys/devices/platform/USBC000:00/usb_power_delivery/pd2
+  physical_location: dock=no horizontal_position=left lid=no panel=top vertical_position=upper
+  partner: (keiner)
+
+[port3] /sys/devices/platform/USBC000:00/typec/port3
+  data_role=[host] device
+  power_operation_mode=default
+  power_role=[source] sink
+  preferred_role=
+  supported_accessory_modes=debug
+  usb_capability=usb2 [usb3]
+  usb_power_delivery_revision=3.1
+  usb_typec_revision=2.2
+  vconn_source=no
+  waiting_for_supplier=0
+  link.usb_power_delivery -> /sys/devices/platform/USBC000:00/usb_power_delivery/pd3
+  physical_location: dock=no horizontal_position=left lid=no panel=top vertical_position=upper
+  partner: /sys/devices/platform/USBC000:00/typec/port3/port3-partner
+    accessory_mode=none
+    supports_usb_power_delivery=no
+    usb_power_delivery_revision=0.0
+
+## USB4/Thunderbolt (/sys/bus/thunderbolt/devices)
+
+[0-0] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.5/domain0/0-0
+  authorized=1
+  generation=4
+  usb4_port2: link=none
+
+[1-0] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.6/domain1/1-0
+  authorized=1
+  generation=4
+  usb4_port2: link=none
+
+[domain0] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.5/domain0
+  deauthorization=1
+  iommu_dma_protection=1
+  security=user
+
+[domain1] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.6/domain1
+  deauthorization=1
+  iommu_dma_protection=1
+  security=user
+
+## USB-Controller und Root-Hub-Ports
+
+[usb1] /sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb1
+  speed=480 version=2.00 maxchild=5
+  controller=0000:c1:00.3 pci_id=1022:15b9 class=0x0c0330 driver=xhci_hcd
+  typ=xHCI (ohne USB4)
+  pci_pfad=0000:00:08.1 > 0000:c1:00.3
+  usb1-port1: connect_type=hotplug location=0x80000001 state=not attached peer->usb2-port1
+  usb1-port2: connect_type=hotplug location=0x80000002 state=not attached peer->usb2-port2
+  usb1-port3: connect_type=hotplug location=0x80000003 state=not attached
+  usb1-port4: connect_type=hardwired location=0x80000004 state=suspended device->1-4
+  usb1-port5: connect_type=hardwired location=0x80000005 state=configured device->1-5
+
+[usb2] /sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb2
+  speed=10000 version=3.10 maxchild=2
+  controller=0000:c1:00.3 pci_id=1022:15b9 class=0x0c0330 driver=xhci_hcd
+  typ=xHCI (ohne USB4)
+  pci_pfad=0000:00:08.1 > 0000:c1:00.3
+  usb2-port1: connect_type=hotplug location=0x80000001 state=not attached peer->usb1-port1
+  usb2-port2: connect_type=hotplug location=0x80000002 state=not attached peer->usb1-port2
+
+[usb3] /sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.4/usb3
+  speed=480 version=2.00 maxchild=1
+  controller=0000:c1:00.4 pci_id=1022:15ba class=0x0c0330 driver=xhci_hcd
+  typ=xHCI (ohne USB4)
+  pci_pfad=0000:00:08.1 > 0000:c1:00.4
+  usb3-port1: connect_type=hardwired location=0x80000101 state=not attached
+
+[usb4] /sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.4/usb4
+  speed=10000 version=3.10 maxchild=1
+  controller=0000:c1:00.4 pci_id=1022:15ba class=0x0c0330 driver=xhci_hcd
+  typ=xHCI (ohne USB4)
+  pci_pfad=0000:00:08.1 > 0000:c1:00.4
+  usb4-port1: connect_type=not used location=0x80000101 state=not attached
+
+[usb5] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.3/usb5
+  speed=480 version=2.00 maxchild=1
+  controller=0000:c3:00.3 pci_id=1022:15c0 class=0x0c0330 driver=xhci_hcd
+  typ=USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)
+  pci_pfad=0000:00:08.3 > 0000:c3:00.3
+  usb5-port1: connect_type=hotplug location=0x80000301 state=not attached peer->usb6-port1
+
+[usb6] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.3/usb6
+  speed=10000 version=3.10 maxchild=1
+  controller=0000:c3:00.3 pci_id=1022:15c0 class=0x0c0330 driver=xhci_hcd
+  typ=USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)
+  pci_pfad=0000:00:08.3 > 0000:c3:00.3
+  usb6-port1: connect_type=hotplug location=0x80000301 state=not attached peer->usb5-port1
+
+[usb7] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.4/usb7
+  speed=480 version=2.00 maxchild=1
+  controller=0000:c3:00.4 pci_id=1022:15c1 class=0x0c0330 driver=xhci_hcd
+  typ=USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)
+  pci_pfad=0000:00:08.3 > 0000:c3:00.4
+  usb7-port1: connect_type=hotplug location=0x80000401 state=not attached peer->usb8-port1
+
+[usb8] /sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.4/usb8
+  speed=10000 version=3.10 maxchild=1
+  controller=0000:c3:00.4 pci_id=1022:15c1 class=0x0c0330 driver=xhci_hcd
+  typ=USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)
+  pci_pfad=0000:00:08.3 > 0000:c3:00.4
+  usb8-port1: connect_type=hotplug location=0x80000401 state=not attached peer->usb7-port1
+
+## USB-Geräte (/sys/bus/usb/devices)
+
+[1-4] 27c6:609c Goodix Technology Co., Ltd. / Goodix Fingerprint USB Device
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb1/1-4
+  speed=12Mbit/s version=2.00 bus=1 dev=2 devpath=4 class=misc removable=fixed
+  lanes rx=1 tx=1
+  interfaces: 1.0=vendor/-
+  controller=0000:c1:00.3 (xHCI (ohne USB4))
+  hub_port=1-0:1.0/usb1-port4
+
+[1-5] 0e8d:e616 MediaTek Inc. / Wireless_Device
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb1/1-5
+  speed=480Mbit/s version=2.10 bus=1 dev=3 devpath=5 class=misc removable=fixed
+  lanes rx=1 tx=1
+  interfaces: 1.0=wireless/btusb 1.1=wireless/btusb 1.2=wireless/btusb
+  controller=0000:c1:00.3 (xHCI (ohne USB4))
+  hub_port=1-0:1.0/usb1-port5
+
+[usb1] (Root-Hub) 1d6b:0002 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb1
+  speed=480Mbit/s version=2.00 bus=1 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c1:00.3 (xHCI (ohne USB4))
+
+[usb2] (Root-Hub) 1d6b:0003 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.3/usb2
+  speed=10000Mbit/s version=3.10 bus=2 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c1:00.3 (xHCI (ohne USB4))
+
+[usb3] (Root-Hub) 1d6b:0002 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.4/usb3
+  speed=480Mbit/s version=2.00 bus=3 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c1:00.4 (xHCI (ohne USB4))
+
+[usb4] (Root-Hub) 1d6b:0003 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.1/0000:c1:00.4/usb4
+  speed=10000Mbit/s version=3.10 bus=4 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c1:00.4 (xHCI (ohne USB4))
+
+[usb5] (Root-Hub) 1d6b:0002 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.3/usb5
+  speed=480Mbit/s version=2.00 bus=5 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c3:00.3 (USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6))
+
+[usb6] (Root-Hub) 1d6b:0003 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.3/usb6
+  speed=10000Mbit/s version=3.10 bus=6 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c3:00.3 (USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6))
+
+[usb7] (Root-Hub) 1d6b:0002 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.4/usb7
+  speed=480Mbit/s version=2.00 bus=7 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c3:00.4 (USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6))
+
+[usb8] (Root-Hub) 1d6b:0003 Linux 7.0.0-44-generic xhci-hcd / xHCI Host Controller
+  pfad=/sys/devices/pci0000:00/0000:00:08.3/0000:c3:00.4/usb8
+  speed=10000Mbit/s version=3.10 bus=8 dev=1 devpath=0 class=hub removable=unknown
+  lanes rx=1 tx=1
+  controller=0000:c3:00.4 (USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6))

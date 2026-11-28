@@ -1,0 +1,1022 @@
+[
+  {
+    "card": "ethernet",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [
+        "usb7-port1",
+        "usb8-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.4": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "8-1 0bda:8156 USB 10/100/1G/2.5G LAN (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "0bda:8156"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "ethernet",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [
+        "usb1-port2",
+        "usb2-port2"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "2-2 0bda:8156 USB 10/100/1G/2.5G LAN (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "0bda:8156"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "ethernet",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [
+        "usb5-port1",
+        "usb6-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.3": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "6-1 0bda:8156 USB 10/100/1G/2.5G LAN (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "0bda:8156"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "ethernet",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [
+        "usb1-port1",
+        "usb2-port1"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "2-1 0bda:8156 USB 10/100/1G/2.5G LAN (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "0bda:8156"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "hdmi",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [
+        "usb7-port1",
+        "usb8-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.4": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 12,
+      "devices": [
+        "7-1 32ac:0002 HDMI Expansion Card (12 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0002"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": 680
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "0",
+          "voltage_now": "0",
+          "current_max": "0",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "hdmi",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [
+        "usb1-port2",
+        "usb2-port2"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 12,
+      "devices": [
+        "1-2 32ac:0002 HDMI Expansion Card (12 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0002"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": 680
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "0",
+          "voltage_now": "0",
+          "current_max": "0",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "hdmi",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [
+        "usb5-port1",
+        "usb6-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.3": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 12,
+      "devices": [
+        "5-1 32ac:0002 HDMI Expansion Card (12 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0002"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": 680
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "0",
+          "voltage_now": "0",
+          "current_max": "0",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "hdmi",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [
+        "usb1-port1",
+        "usb2-port1"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 12,
+      "devices": [
+        "1-1 32ac:0002 HDMI Expansion Card (12 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0002"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": 680
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "0",
+          "voltage_now": "0",
+          "current_max": "0",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "sd",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [
+        "usb7-port1",
+        "usb8-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.4": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "8-1 32ac:0009 SD Expansion Card (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0009"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "sd",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [
+        "usb1-port2",
+        "usb2-port2"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "2-2 32ac:0009 SD Expansion Card (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0009"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "sd",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [
+        "usb5-port1",
+        "usb6-port1"
+      ],
+      "controllers": {
+        "0000:c3:00.3": "USB4/Thunderbolt-Router-xHCI (NHI 0000:c3:00.5, 0000:c3:00.6)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "6-1 32ac:0009 SD Expansion Card (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0009"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "sd",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [
+        "usb1-port1",
+        "usb2-port1"
+      ],
+      "controllers": {
+        "0000:c1:00.3": "xHCI (ohne USB4)"
+      },
+      "max_speed_mbit": 5000,
+      "devices": [
+        "2-1 32ac:0009 SD Expansion Card (5000 Mbit/s)"
+      ],
+      "usb_ids": [
+        "32ac:0009"
+      ],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "usb-a",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "usb-a",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "usb-a",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "usb-a",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "default",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "1500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "netzteil",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "source [sink]",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "1",
+          "voltage_now": "20000000",
+          "current_max": "3250000",
+          "status": "Charging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "1",
+        "battery": "Charging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "netzteil",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "source [sink]",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "1",
+          "voltage_now": "20000000",
+          "current_max": "3250000",
+          "status": "Charging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "1",
+        "battery": "Charging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "netzteil",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "source [sink]",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "1",
+          "voltage_now": "20000000",
+          "current_max": "3250000",
+          "status": "Charging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "1",
+        "battery": "Charging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "netzteil",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "source [sink]",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "yes",
+          "partner_sink_ma": null
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "1",
+          "voltage_now": "20000000",
+          "current_max": "3250000",
+          "status": "Charging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "1",
+        "battery": "Charging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "pd-geraet",
+    "slot": 1,
+    "info": {
+      "typec_ports": [
+        "port3"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port3": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": 3000
+        }
+      },
+      "charging": {
+        "port3": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "pd-geraet",
+    "slot": 2,
+    "info": {
+      "typec_ports": [
+        "port2"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port2": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": 3000
+        }
+      },
+      "charging": {
+        "port2": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "pd-geraet",
+    "slot": 3,
+    "info": {
+      "typec_ports": [
+        "port0"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port0": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": 3000
+        }
+      },
+      "charging": {
+        "port0": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  },
+  {
+    "card": "pd-geraet",
+    "slot": 4,
+    "info": {
+      "typec_ports": [
+        "port1"
+      ],
+      "usb_root_ports": [],
+      "controllers": {},
+      "max_speed_mbit": null,
+      "devices": [],
+      "usb_ids": [],
+      "usb_transient": [],
+      "power": {
+        "port1": {
+          "power_role": "[source] sink",
+          "power_operation_mode": "usb_power_delivery",
+          "source_max_ma": 3000,
+          "partner_pd": "no",
+          "partner_sink_ma": 3000
+        }
+      },
+      "charging": {
+        "port1": {
+          "online": "0",
+          "voltage_now": "5000000",
+          "current_max": "500000",
+          "status": "Discharging"
+        }
+      },
+      "laptop_power": {
+        "ac_online": "0",
+        "battery": "Discharging"
+      },
+      "tb_changed": {}
+    },
+    "dp": false
+  }
+]

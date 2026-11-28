@@ -1,0 +1,48 @@
+{
+  "_comment": "Framework Laptop 13 (AMD Ryzen 7040), gemessen mit tools/probe.py am 2026-11-28 (diagnostics/probe-20261128-221915)",
+  "model": "Laptop 13 (AMD Ryzen 7040Series)",
+  "ports": {
+    "port0": 3,
+    "port1": 4,
+    "port2": 2,
+    "port3": 1
+  },
+  "slots": {
+    "1": {
+      "label": "oben links",
+      "typec_port": "port3",
+      "usb_root_ports": [
+        "usb7-port1",
+        "usb8-port1"
+      ],
+      "controller": "0000:c3:00.4"
+    },
+    "2": {
+      "label": "unten links",
+      "typec_port": "port2",
+      "usb_root_ports": [
+        "usb1-port2",
+        "usb2-port2"
+      ],
+      "controller": "0000:c1:00.3"
+    },
+    "3": {
+      "label": "oben rechts",
+      "typec_port": "port0",
+      "usb_root_ports": [
+        "usb5-port1",
+        "usb6-port1"
+      ],
+      "controller": "0000:c3:00.3"
+    },
+    "4": {
+      "label": "unten rechts",
+      "typec_port": "port1",
+      "usb_root_ports": [
+        "usb1-port1",
+        "usb2-port1"
+      ],
+      "controller": "0000:c1:00.3"
+    }
+  }
+}

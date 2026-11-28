@@ -1,0 +1,21 @@
+ethernet slot1: typec=['port3'] usb=['usb7-port1', 'usb8-port1'] ctrl=['0000:c3:00.4'] ids=['0bda:8156'] power={'port3': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+ethernet slot2: übersprungen
+ethernet slot3: typec=['port0'] usb=['usb5-port1', 'usb6-port1'] ctrl=['0000:c3:00.3'] ids=['0bda:8156'] power={'port0': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+ethernet slot4: typec=['port1'] usb=['usb1-port1', 'usb2-port1'] ctrl=['0000:c1:00.3'] ids=['0bda:8156'] power={'port1': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 1500, 'partner_pd': 'no', 'partner_sink_ma': None}}
+hdmi slot1: typec=['port3'] usb=[] ctrl=[] ids=[] power={'port3': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}} dp=False
+hdmi slot2: übersprungen
+hdmi slot3: typec=['port0'] usb=[] ctrl=[] ids=[] power={'port0': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}} dp=False
+hdmi slot4: typec=['port1'] usb=[] ctrl=[] ids=[] power={'port1': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 1500, 'partner_pd': 'no', 'partner_sink_ma': None}} dp=False
+sd slot1: übersprungen
+sd slot2: übersprungen
+sd slot3: übersprungen
+sd slot4: übersprungen
+usb-a slot1: typec=['port3'] usb=[] ctrl=[] ids=[] power={'port3': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+usb-a slot2: übersprungen
+usb-a slot3: typec=['port0'] usb=[] ctrl=[] ids=[] power={'port0': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+usb-a slot4: typec=['port1'] usb=[] ctrl=[] ids=[] power={'port1': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 1500, 'partner_pd': 'no', 'partner_sink_ma': None}}
+usb-c slot1: übersprungen
+usb-c slot2: übersprungen
+usb-c slot3: übersprungen
+usb-c slot4: übersprungen
+

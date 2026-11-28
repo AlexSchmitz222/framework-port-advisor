@@ -1,0 +1,9 @@
+ethernet slot1: typec=['port3'] usb=['usb7-port1', 'usb8-port1'] ctrl=['0000:c3:00.4'] ids=['0bda:8156'] power={'port3': {'power_role': '[source] sink', 'power_operation_mode': 'usb_power_delivery', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+ethernet slot2: übersprungen
+ethernet slot3: typec=['port0'] usb=['usb5-port1', 'usb6-port1'] ctrl=['0000:c3:00.3'] ids=['0bda:8156'] power={'port0': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}}
+ethernet slot4: typec=['port1'] usb=['usb1-port1', 'usb2-port1'] ctrl=['0000:c1:00.3'] ids=['0bda:8156'] power={'port1': {'power_role': '[source] sink', 'power_operation_mode': 'default', 'source_max_ma': 1500, 'partner_pd': 'no', 'partner_sink_ma': None}}
+hdmi slot1: typec=['port3'] usb=[] ctrl=[] ids=[] power={'port3': {'power_role': '[source] sink', 'power_operation_mode': 'usb_power_delivery', 'source_max_ma': 3000, 'partner_pd': 'no', 'partner_sink_ma': None}} dp=False
+hdmi slot2: übersprungen
+hdmi slot3: typec=['port0'] usb=['usb5-port1', 'usb6-port1'] ctrl=['0000:c3:00.3'] ids=['32ac:0002'] power={'port0': {'power_role': '[source] sink', 'power_operation_mode': 'usb_power_delivery', 'source_max_ma': 3000, 'partner_pd': 'yes', 'partner_sink_ma': 680}} dp=False
+hdmi slot4: übersprungen
+
