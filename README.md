@@ -42,7 +42,7 @@ Requirements: GNOME Shell 50, Python 3, `glib-compile-schemas` (package `libglib
 or similar).
 
 ```sh
-git clone <repo-url> framework-port-advisor
+git clone https://github.com/AlexSchmitz222/framework-port-advisor.git
 cd framework-port-advisor
 tools/build.sh
 ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advisor@alexschmitz222.github.io
