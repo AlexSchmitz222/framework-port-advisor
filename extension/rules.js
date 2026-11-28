@@ -1,17 +1,20 @@
-// Regeln: Was gehört in welchen Slot?
+// SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Modellunabhängig – Slot-Matrix, Stromwerte usw. kommen aus dem Modellprofil
-// (extension/models/*.json, siehe model.js). Quelle der Matrix ist jeweils Frameworks
-// Knowledge-Base-Artikel „Erweiterungskartenfunktionalität“ des Modells.
+// Rules: which expansion card belongs in which slot?
 //
-// Reines ES-Modul ohne GNOME-Importe: läuft in gjs (Extension) und node (Tests).
+// Model-independent – slot matrix, current limits etc. come from the model profile
+// (extension/models/*.json, see model.js). The matrix itself is taken from Framework's
+// knowledge base article "Expansion Card Functionality" for the respective model.
+//
+// Pure ES module without GNOME imports: runs in gjs (extension) and node (tests).
 
+import {N_, _, format, number} from './i18n.js';
 import {slotIds} from './model.js';
 
-/** Unterhalb dieser Ladeleistung (W) gilt ein Netzteil als zu schwach, falls das Profil nichts angibt. */
+/** Below this charging power (W) a charger counts as too weak, unless the profile says otherwise. */
 export const DEFAULT_CHARGER_MIN_W = 45;
 
-/** Kartentypen und was sie vom Slot brauchen. */
+/** Card types and what they need from a slot. Labels are translated when used. */
 export const CARDS = Object.freeze({
     'usb-c':       {label: 'USB-C'},
     'usb-a':       {label: 'USB-A'},
@@ -20,34 +23,40 @@ export const CARDS = Object.freeze({
     'ethernet':    {label: 'Ethernet'},
     'sd':          {label: 'SD'},
     'microsd':     {label: 'MicroSD'},
-    'storage':     {label: 'Speicher'},
-    'audio':       {label: 'Audio'},
-    'unknown':     {label: 'unbekannt'},
+    'storage':     {label: N_('Storage')},
+    'audio':       {label: N_('Audio')},
+    'unknown':     {label: N_('unknown')},
 });
+
+export function cardLabel(card) {
+    return CARDS[card] ? _(CARDS[card].label) : card;
+}
 
 export const SEVERITY = Object.freeze({ERROR: 'error', WARNING: 'warning', INFO: 'info'});
 
 /*
- * Eingabe-Zustand (wird von der Extension aus sysfs gebaut):
+ * Input state (built by detect.js from sysfs):
  *
  * {
  *   slots: {
  *     1: {
- *       card: 'usb-a' | 'hdmi' | … | null,   // null = leer / nicht erkannt
- *       device: {                             // was an/über die Karte angeschlossen ist (optional)
- *         usb4: bool,               // USB4-/Thunderbolt-Gerät (usb4_portN/link != none)
- *         displayAltMode: bool,     // Partner bietet DP-Alt-Mode (SVID ff01)
- *         laptopIsSource: bool,     // Laptop versorgt das Gerät
- *         laptopIsSink: bool,       // Laptop wird geladen (Netzteil)
- *         requestedMa: number,      // vom Gerät gewünschter Strom (PD-Sink-Caps), falls bekannt
- *         offeredMa: number,        // vom Port angebotener Strom (Source-Caps / Rp)
+ *       card: 'usb-a' | 'hdmi' | … | null,   // null = empty / not detectable
+ *       device: {                             // what is attached to/through the card
+ *         usb4: bool,               // USB4/Thunderbolt device
+ *         displayAltMode: bool,     // partner offers DP alt mode (SVID ff01)
+ *         laptopIsSource: bool,     // laptop powers the device
+ *         laptopIsSink: bool,       // laptop is being charged
+ *         requestedMa: number,      // current requested by the device (PD sink caps)
+ *         offeredMa: number,        // current offered by the port (source caps)
+ *         chargeW: number,          // charging power when laptopIsSink
+ *         usbDevices: [{name, version, speed}],
  *       },
  *     },
- *     …
- *   }
+ *   },
  * }
  *
- * Ausgabe von evaluate(): [{id, severity, slot, short, hint, message, suggestion?, suggestSlots?}]
+ * evaluate() returns [{id, severity, slot, short, hint, message, suggestion, suggestSlots?}]:
+ * short/hint are one-liners for menu and notifications, message/suggestion the long form.
  */
 
 function freeSlots(state, m) {
@@ -58,19 +67,20 @@ function slotsWhere(m, pred) {
     return slotIds(m).filter(s => pred(m.slots[s]));
 }
 
-/** Kurzform für Einzeiler: [1, 3, 4] → '1 · 3 · 4' */
+/** Compact list for one-liners: [1, 3, 4] → '1 · 3 · 4' */
 export function joinSlots(list) {
     return [...list].sort((a, b) => a - b).join(' · ');
 }
 
-function fmtSlots(list, m) {
-    if (list.length === 0)
-        return '';
-    const names = list.map(s => `${s} (${m.slots[s].label})`);
-    return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} oder ${names.at(-1)}`;
+/** Slot list for sentences: '1 (top left), 3 (top right) or 4 (bottom right)' */
+function sentenceSlots(list, m) {
+    const names = list.map(s => format(_('%d (%s)'), s, _(m.slots[s].label)));
+    if (names.length <= 1)
+        return names.join('');
+    return format(_('%s or %s'), names.slice(0, -1).join(', '), names.at(-1));
 }
 
-/** Hilfsfunktion: Zielslots sortieren – freie zuerst. */
+/** Target slots, free ones first. */
 function rankTargets(state, m, candidates, self) {
     const free = freeSlots(state, m);
     return candidates
@@ -82,11 +92,10 @@ function needsDisplay(slot) {
     return Boolean(CARDS[slot.card]?.needsDisplay || slot.device?.displayAltMode);
 }
 
-/** Die einzelnen Regeln. Jede gibt 0..n Befunde zurück. */
+/** Every rule returns 0..n findings. */
 export const RULES = [
     {
         id: 'display-unsupported',
-        description: 'Display-Karte oder USB-C-Monitor in einem Slot ohne Display-Ausgabe.',
         check(state, m) {
             const out = [];
             for (const s of slotIds(m)) {
@@ -94,13 +103,14 @@ export const RULES = [
                 if (!slot?.card || m.slots[s].display || !needsDisplay(slot))
                     continue;
                 const targets = rankTargets(state, m, slotsWhere(m, c => c.display), s);
-                const what = CARDS[slot.card]?.needsDisplay ? `Die ${CARDS[slot.card].label}-Karte` : 'Der Monitor';
+                const what = CARDS[slot.card]?.needsDisplay ? cardLabel(slot.card) : _('Monitor');
                 out.push({
                     id: this.id, severity: SEVERITY.ERROR, slot: s,
-                    short: `${CARDS[slot.card]?.needsDisplay ? CARDS[slot.card].label : 'Monitor'} in Slot ${s}: kein Bild`,
-                    hint: `Slot ${joinSlots(targets)}`,
-                    message: `${what} in Slot ${s} (${m.slots[s].label}) bekommt kein Bild – dieser Slot hat keine Display-Ausgabe.`,
-                    suggestion: `In Slot ${fmtSlots(targets, m)} stecken.`,
+                    short: format(_('%s in slot %d: no picture'), what, s),
+                    hint: format(_('Slot %s'), joinSlots(targets)),
+                    message: format(_('%s in slot %d (%s) gets no picture – this slot has no display output.'),
+                        what, s, _(m.slots[s].label)),
+                    suggestion: format(_('Use slot %s instead.'), sentenceSlots(targets, m)),
                     suggestSlots: targets,
                 });
             }
@@ -109,7 +119,6 @@ export const RULES = [
     },
     {
         id: 'usb4-limited',
-        description: 'USB4-/Thunderbolt-Gerät in einem Slot, der nur USB 3.2 kann.',
         check(state, m) {
             const out = [];
             for (const s of slotIds(m)) {
@@ -119,10 +128,11 @@ export const RULES = [
                 const targets = rankTargets(state, m, slotsWhere(m, c => c.usb === 'usb4'), s);
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
-                    short: `USB4 in Slot ${s}: nur USB 3.2`,
-                    hint: `Slot ${joinSlots(targets)}`,
-                    message: `USB4-/Thunderbolt-Gerät in Slot ${s} (${m.slots[s].label}) läuft nur mit USB 3.2.`,
-                    suggestion: `Für volle USB4-Geschwindigkeit in Slot ${fmtSlots(targets, m)} stecken.`,
+                    short: format(_('USB4 in slot %d: USB 3.2 only'), s),
+                    hint: format(_('Slot %s'), joinSlots(targets)),
+                    message: format(_('The USB4/Thunderbolt device in slot %d (%s) only runs at USB 3.2.'),
+                        s, _(m.slots[s].label)),
+                    suggestion: format(_('For full USB4 speed use slot %s.'), sentenceSlots(targets, m)),
                     suggestSlots: targets,
                 });
             }
@@ -131,7 +141,6 @@ export const RULES = [
     },
     {
         id: 'usb-a-power',
-        description: 'USB-A-Karte in einem Slot, in dem Retimer mehr Strom verbrauchen (kürzeres Modern Standby).',
         check(state, m) {
             const out = [];
             for (const s of slotIds(m)) {
@@ -141,10 +150,11 @@ export const RULES = [
                 const targets = rankTargets(state, m, slotsWhere(m, c => !c.usbAHighPower), s);
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
-                    short: `USB-A in Slot ${s}: mehr Standby-Verbrauch`,
-                    hint: `Slot ${joinSlots(targets)}`,
-                    message: `USB-A-Karte in Slot ${s} (${m.slots[s].label}): Die Retimer verbrauchen hier mehr Strom – das verkürzt die Standby-Zeit.`,
-                    suggestion: `Besser in Slot ${fmtSlots(targets, m)} stecken.`,
+                    short: format(_('USB-A in slot %d: higher standby drain'), s),
+                    hint: format(_('Slot %s'), joinSlots(targets)),
+                    message: format(_('USB-A card in slot %d (%s): the retimers draw more power here, which shortens standby time.'),
+                        s, _(m.slots[s].label)),
+                    suggestion: format(_('Better use slot %s.'), sentenceSlots(targets, m)),
                     suggestSlots: targets,
                 });
             }
@@ -152,8 +162,8 @@ export const RULES = [
         },
     },
     {
+        // Only a few ports (usually one) can deliver the high current at a time – first come, first served.
         id: 'current-budget',
-        description: 'Nur wenige Ports (meist einer) können gleichzeitig den hohen Strom liefern (first come, first served).',
         check(state, m) {
             const out = [];
             const C = m.current;
@@ -162,27 +172,29 @@ export const RULES = [
                 .filter(({d}) => d?.laptopIsSource);
             const wantsHigh = powered.filter(({d}) => (d.requestedMa ?? 0) > C.defaultMa);
             const holder = powered.find(({d}) => (d.offeredMa ?? 0) >= C.highMa && (d.requestedMa ?? 0) > C.defaultMa);
+            const high = number(C.highMa / 1000, 1), low = number(C.defaultMa / 1000, 1);
 
             if (wantsHigh.length > C.highPowerPorts) {
                 const list = wantsHigh.map(({s}) => s);
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: null, slots: list,
-                    short: `Slot ${joinSlots(list)} wollen 3 A – nur einer bekommt sie`,
-                    hint: holder ? `hat: Slot ${holder.s}` : null,
-                    message: `Geräte in Slot ${fmtSlots(list, m)} wollen mehr als 1,5 A – aber nur ein Port bekommt 3 A ` +
-                             `(wer zuerst verhandelt). ${holder ? `Aktuell hat Slot ${holder.s} die 3 A.` : ''}`.trim(),
-                    suggestion: 'Ein Gerät mit eigener Stromversorgung betreiben oder nacheinander laden.',
+                    short: format(_('Slots %s want %s A – only one gets it'), joinSlots(list), high),
+                    hint: holder ? format(_('slot %d has it'), holder.s) : null,
+                    message: format(_('Devices in slot %s want more than %s A, but only one port gets %s A (first come, first served).'),
+                        sentenceSlots(list, m), low, high),
+                    suggestion: _('Power one device externally or charge them one after another.'),
                 });
             }
             for (const {s, d} of wantsHigh) {
                 if (holder && holder.s !== s && (d.offeredMa ?? C.defaultMa) <= C.defaultMa) {
                     out.push({
                         id: `${this.id}-limited`, severity: SEVERITY.INFO, slot: s,
-                        short: `Slot ${s}: nur 1,5 A`,
-                        hint: `Slot ${holder.s} hat die 3 A`,
-                        message: `Slot ${s} ist auf 1,5 A begrenzt, weil Slot ${holder.s} bereits die 3 A belegt ` +
-                                 `(Gerät möchte ${d.requestedMa} mA).`,
-                        suggestion: `Gerät in Slot ${holder.s} kurz abziehen – dann kann Slot ${s} 3 A aushandeln.`,
+                        short: format(_('Slot %d: %s A only'), s, low),
+                        hint: format(_('slot %d has the %s A'), holder.s, high),
+                        message: format(_('Slot %d is limited to %s A because slot %d already holds the %s A (device wants %d mA).'),
+                            s, low, holder.s, high, d.requestedMa),
+                        suggestion: format(_('Unplug the device in slot %d briefly – then slot %d can negotiate %s A.'),
+                            holder.s, s, high),
                     });
                 }
             }
@@ -190,9 +202,9 @@ export const RULES = [
         },
     },
     {
+        // A slot offers less than the high current although no other slot holds it – a typical
+        // sign of a stuck port controller (fixed by a mainboard reset / disconnecting the battery).
         id: 'port-stuck',
-        description: 'Ein Slot bietet weniger als 3 A an, obwohl kein anderer Slot die 3 A belegt – ' +
-                     'typisches Zeichen für einen hängenden Port-Controller (hilft: Mainboard-Reset/Akku abklemmen).',
         check(state, m) {
             const C = m.current;
             const slots = slotIds(m).map(s => ({s, d: state.slots?.[s]?.device}));
@@ -204,17 +216,16 @@ export const RULES = [
                                  d.offeredMa < C.highMa)
                 .map(({s, d}) => ({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
-                    short: `Slot ${s} bietet nur ${(d.offeredMa / 1000).toLocaleString('de-DE')} A`,
-                    hint: 'Mainboard-Reset',
-                    message: `Slot ${s} (${m.slots[s].label}) bietet nur ${d.offeredMa} mA an, obwohl kein anderer Slot ` +
-                             'die 3 A belegt. Vermutlich hängt der Port-Controller.',
-                    suggestion: 'Laptop ausschalten und Mainboard zurücksetzen (Frameworks Anleitung) bzw. Akku kurz abklemmen.',
+                    short: format(_('Slot %d only offers %s A'), s, number(d.offeredMa / 1000, 1)),
+                    hint: _('mainboard reset'),
+                    message: format(_('Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck.'),
+                        s, _(m.slots[s].label), d.offeredMa),
+                    suggestion: _('Shut down and reset the mainboard (see Framework\'s guide) or disconnect the battery briefly.'),
                 }));
         },
     },
     {
         id: 'charger-weak',
-        description: 'Netzteil liefert weniger als die Mindestleistung des Modells.',
         check(state, m) {
             const minW = m.chargerMinW ?? DEFAULT_CHARGER_MIN_W;
             return slotIds(m)
@@ -222,16 +233,15 @@ export const RULES = [
                 .filter(({d}) => d?.laptopIsSink && d.chargeW !== null && d.chargeW !== undefined && d.chargeW < minW)
                 .map(({s, d}) => ({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
-                    short: `Netzteil in Slot ${s}: nur ${d.chargeW} W`,
-                    hint: 'Kabel/Netzteil prüfen',
-                    message: `Das Netzteil in Slot ${s} liefert nur ${d.chargeW} W – der Laptop lädt langsam oder gar nicht.`,
-                    suggestion: `Netzteil mit mindestens ${minW} W bzw. ein für die Leistung geeignetes Kabel verwenden.`,
+                    short: format(_('Charger in slot %d: only %d W'), s, d.chargeW),
+                    hint: _('check cable/charger'),
+                    message: format(_('The charger in slot %d only delivers %d W – the laptop charges slowly or not at all.'), s, d.chargeW),
+                    suggestion: format(_('Use a charger with at least %d W and a cable rated for it.'), minW),
                 }));
         },
     },
     {
         id: 'usb-slow',
-        description: 'USB-3-Gerät läuft nur mit USB-2-Geschwindigkeit.',
         check(state, m) {
             const out = [];
             for (const s of slotIds(m)) {
@@ -240,10 +250,10 @@ export const RULES = [
                         continue;
                     out.push({
                         id: this.id, severity: SEVERITY.WARNING, slot: s,
-                        short: `${u.name} in Slot ${s}: nur USB 2`,
-                        hint: 'neu einstecken',
-                        message: `${u.name} in Slot ${s} unterstützt USB 3, läuft aber nur mit ${u.speed} Mbit/s.`,
-                        suggestion: 'Karte bzw. Kabel neu einstecken (bei Kabeln auch gedreht), anderes Kabel probieren.',
+                        short: format(_('%s in slot %d: USB 2 only'), u.name, s),
+                        hint: _('replug'),
+                        message: format(_('%s in slot %d supports USB 3 but only runs at %d Mbit/s.'), u.name, s, u.speed),
+                        suggestion: _('Replug the card or cable (cables also flipped), or try another cable.'),
                     });
                 }
             }
@@ -252,7 +262,7 @@ export const RULES = [
     },
 ];
 
-/** Alle Regeln auf einen Zustand anwenden; Ergebnis nach Schwere sortiert. */
+/** Apply all rules; findings sorted by severity, then slot. */
 export function evaluate(state, model) {
     const order = {[SEVERITY.ERROR]: 0, [SEVERITY.WARNING]: 1, [SEVERITY.INFO]: 2};
     return RULES.flatMap(r => r.check(state, model))
@@ -260,7 +270,7 @@ export function evaluate(state, model) {
 }
 
 // ---------------------------------------------------------------------------
-// Optimale Belegung vorschlagen
+// Suggest the best arrangement
 // ---------------------------------------------------------------------------
 
 const PENALTY = {error: 1000, warning: 10, info: 1, move: 0.1};
@@ -291,8 +301,8 @@ function score(state, current, model) {
 }
 
 /**
- * Beste Anordnung der aktuell gesteckten Karten finden (alle Permutationen: 24 bei 4 Slots, 720 bei 6).
- * Bei Gleichstand gewinnt die Anordnung mit den wenigsten Umsteck-Vorgängen.
+ * Best arrangement of the plugged cards (all permutations: 24 for 4 slots, 720 for 6).
+ * On a tie the arrangement with the fewest moves wins.
  *
  * @returns {{slots: object, findings: Array, moves: Array<{card, from, to}>, improves: boolean}}
  */
@@ -300,11 +310,10 @@ export function suggestLayout(current, model) {
     const ids = slotIds(model);
     const contents = ids.map(s => current.slots?.[s] ?? null);
     let best = null;
-    for (const perm of permutations(ids.map((_, i) => i))) {
+    for (const perm of permutations(ids.map((_s, i) => i))) {
         const slots = {};
         ids.forEach((s, i) => (slots[s] = contents[perm[i]]));
-        const st = {...current, slots};
-        const sc = score(st, current, model);
+        const sc = score({...current, slots}, current, model);
         if (!best || sc < best.score)
             best = {score: sc, slots, perm};
     }
@@ -315,11 +324,10 @@ export function suggestLayout(current, model) {
         if (from !== to && item?.card)
             moves.push({card: item.card, from, to});
     });
-    const currentScore = score(current, current, model);
     return {
         slots: best.slots,
         findings: evaluate({...current, slots: best.slots}, model),
         moves,
-        improves: best.score < currentScore,
+        improves: best.score < score(current, current, model),
     };
 }

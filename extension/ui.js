@@ -1,4 +1,6 @@
-// Darstellung – gemeinsam genutzt vom Panel-Menü und der Kachel in den Schnelleinstellungen.
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Presentation shared by the panel menu and the Quick Settings tile.
 
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
@@ -6,8 +8,9 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {CARDS, SEVERITY} from './rules.js';
-import {formatRate} from './standby.js';
+import {_, format, ngettext} from './i18n.js';
+import {SEVERITY, cardLabel} from './rules.js';
+import {formatHours, formatRate} from './standby.js';
 
 const VERTICAL = Clutter.Orientation.VERTICAL;
 
@@ -26,13 +29,14 @@ export function label(text, styleClass, {wrap = false, expand = false} = {}) {
 }
 
 export function worstSeverity(findings) {
-    for (const sev of [SEVERITY.ERROR, SEVERITY.WARNING, SEVERITY.INFO])
+    for (const sev of [SEVERITY.ERROR, SEVERITY.WARNING, SEVERITY.INFO]) {
         if (findings.some(f => f.severity === sev))
             return sev;
+    }
     return null;
 }
 
-/** Status eines Slots: error | warning | info | ok | empty */
+/** Status of a slot: error | warning | info | ok | empty */
 export function slotStatus(slot, findings) {
     return worstSeverity(findings) ?? (slot.card ? 'ok' : 'empty');
 }
@@ -43,7 +47,7 @@ export function staticItem(child, styleClass = null) {
     return item;
 }
 
-/** Lage eines Slots als Pfeil: links/rechts, oben (vorderster Eintrag)/unten (letzter)/Mitte. */
+/** Position of a slot as an arrow: left/right side, top (first entry) / bottom (last) / middle. */
 function positionGlyph(s, sides) {
     const left = sides.left.includes(s);
     const col = left ? sides.left : sides.right;
@@ -55,24 +59,24 @@ function positionGlyph(s, sides) {
     return left ? '←' : '→';
 }
 
-/** Kurzfassung für Untertitel (Schnelleinstellungen): „Alles optimal“, „1 Problem“ … */
+/** Short status for subtitles (Quick Settings): 'All good', '1 problem' … */
 export function summary(findings) {
     const problems = findings.filter(f => f.severity !== SEVERITY.INFO).length;
     if (problems === 0)
-        return 'Alles optimal';
-    return problems === 1 ? '1 Problem' : `${problems} Probleme`;
+        return _('All good');
+    return format(ngettext('%d problem', '%d problems', problems), problems);
 }
 
-/** Umsteck-Vorschlag als Einzeiler: Tausch zweier Slots oder einzelne Züge. */
+/** Rearrangement as a one-liner: swap of two slots or single moves. */
 function describeMoves(moves) {
     if (moves.length === 2 && moves[0].from === moves[1].to && moves[0].to === moves[1].from)
-        return `Tauschen: Slot ${moves[0].from} ↔ ${moves[0].to}`;
-    return moves.map(m => `${CARDS[m.card]?.label ?? m.card} ${m.from}→${m.to}`).join(' · ');
+        return format(_('Swap: slot %d ↔ %d'), moves[0].from, moves[0].to);
+    return moves.map(m => `${cardLabel(m.card)} ${m.from}→${m.to}`).join(' · ');
 }
 
 /**
- * Baut den Menüinhalt (Slots + Befunde + Standby-Zeile) in eine PopupMenuSection.
- * onSettings: Callback fürs Zahnrad; ohne Callback kein Zahnrad.
+ * Builds the menu content (slots, findings, standby line) into a PopupMenuSection.
+ * onSettings: callback for the gear button; without it no gear is shown.
  */
 export class ContentRenderer {
     constructor(ext, settings) {
@@ -81,52 +85,54 @@ export class ContentRenderer {
     }
 
     fill(section, result, {onSettings = null} = {}) {
-        const {slots, findings, layout, warnings, standby, sides} = result;
+        const {slots, findings, layout, standby, sides} = result;
         section.removeAll();
 
         if (result.unsupported) {
             const box = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-unsupported'});
-            box.add_child(label('Dieses Modell wird noch nicht unterstützt', 'fpa-unsupported-title', {wrap: true}));
+            box.add_child(label(_('This model is not supported yet'), 'fpa-unsupported-title', {wrap: true}));
             box.add_child(label(result.unsupported, 'fpa-note', {wrap: true}));
-            box.add_child(label('Ein Profil lässt sich mit tools/probe.py erstellen – siehe README.', 'fpa-note', {wrap: true}));
-            const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
-            card.add_child(box);
-            if (onSettings)
-                card.add_child(this._settingsButton(onSettings));
-            section.addMenuItem(staticItem(card, 'fpa-card-item'));
+            box.add_child(label(_('A profile can be created with tools/probe.py – see the README.'), 'fpa-note', {wrap: true}));
+            section.addMenuItem(staticItem(this._card(box, onSettings), 'fpa-card-item'));
             return;
         }
 
-        for (const w of warnings)
-            section.addMenuItem(staticItem(label(w, 'fpa-note fpa-warning', {wrap: true, expand: true}), 'fpa-card-item'));
-
         const style = this._settings.get_string('popup-layout');
-        const view = style === 'list' ? this._list(slots, findings, sides)
-            : style === 'laptop' ? this._laptop(slots, findings, sides)
-                : this._tiles(slots, findings, sides);
-        // Wie bei mpris-label: Zahnrad als letztes Element der Inhaltszeile, oben ausgerichtet.
-        const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
+        let view;
+        if (style === 'list')
+            view = this._list(slots, findings, sides);
+        else if (style === 'laptop')
+            view = this._laptop(slots, findings, sides);
+        else
+            view = this._tiles(slots, findings, sides);
         view.x_expand = true;
-        card.add_child(view);
-        if (onSettings)
-            card.add_child(this._settingsButton(onSettings));
-        section.addMenuItem(staticItem(card, 'fpa-card-item'));
+        section.addMenuItem(staticItem(this._card(view, onSettings), 'fpa-card-item'));
 
         const recommend = this._settings.get_boolean('recommendations');
-        // In der Liste stehen Slot-Befunde schon in der Zeile.
+        // The list layout already shows slot findings in their row.
         const listed = style === 'list' ? findings.filter(f => f.slot === null) : findings;
         const box = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-findings'});
         for (const f of listed)
-            box.add_child(this._row(STATUS_ICON[f.severity], `fpa-${f.severity}`, f.short ?? f.message, recommend ? f.hint : null));
+            box.add_child(this._row(STATUS_ICON[f.severity], `fpa-${f.severity}`, f.short, recommend && f.hint ? `→ ${f.hint}` : null));
         if (recommend && this._settings.get_boolean('swap-suggestion') && layout.improves && layout.moves.length > 0)
             box.add_child(this._row('view-refresh-symbolic', 'fpa-move', describeMoves(layout.moves), null));
         if (findings.length === 0)
-            box.add_child(this._row(STATUS_ICON.ok, 'fpa-ok', 'Alles optimal gesteckt', null));
-        if (standby)
+            box.add_child(this._row(STATUS_ICON.ok, 'fpa-ok', _('Everything is in the right place'), null));
+        if (standby) {
             box.add_child(this._row('night-light-symbolic', 'fpa-standby',
-                `Standby zuletzt: ${formatRate(standby.rate)}`, `${standby.hours.toLocaleString('de-DE')} h`));
+                format(_('Last standby: %s'), formatRate(standby.rate)), formatHours(standby.hours)));
+        }
         if (box.get_n_children() > 0)
             section.addMenuItem(staticItem(box, 'fpa-card-item'));
+    }
+
+    /** Content row with the gear as last element, aligned to the top (like mpris-label). */
+    _card(content, onSettings) {
+        const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
+        card.add_child(content);
+        if (onSettings)
+            card.add_child(this._settingsButton(onSettings));
+        return card;
     }
 
     _row(iconName, styleClass, text, hint) {
@@ -134,11 +140,11 @@ export class ContentRenderer {
         row.add_child(new St.Icon({icon_name: iconName, style_class: 'fpa-row-icon'}));
         row.add_child(label(text, 'fpa-row-text', {wrap: true}));
         if (hint)
-            row.add_child(label(styleClass === 'fpa-standby' ? hint : `→ ${hint}`, 'fpa-row-hint'));
+            row.add_child(label(hint, 'fpa-row-hint'));
         return row;
     }
 
-    /** Unterzeile eines Slots: Detail (z. B. „65 W“) und angebotener Strom („max 1,5 A“ in Gelb). */
+    /** Second line of a slot: detail (e.g. '65 W') and offered current ('max 1.5 A' in yellow). */
     _subline(slot, styleClass) {
         if (!slot.detail && !slot.current)
             return null;
@@ -156,7 +162,7 @@ export class ContentRenderer {
             child: new St.Icon({icon_name: 'emblem-system-symbolic'}),
             y_align: Clutter.ActorAlign.START,
             can_focus: true,
-            accessible_name: 'Einstellungen',
+            accessible_name: _('Settings'),
         });
         button.connect('clicked', onSettings);
         return button;
@@ -170,7 +176,7 @@ export class ContentRenderer {
         return `${slot.name}${slot.guess ? '?' : ''}`;
     }
 
-    // Layout: Laptop-Skizze – Slots sitzen an ihrer echten Position.
+    // Layout: laptop sketch – slots sit at their real position.
     _laptop(slots, findings, sides) {
         const row = new St.BoxLayout({style_class: 'fpa-laptop', x_expand: true, x_align: Clutter.ActorAlign.CENTER});
         const side = (ids, left) => {
@@ -200,14 +206,19 @@ export class ContentRenderer {
             return col;
         };
         const body = new St.BoxLayout({style_class: 'fpa-laptop-body', orientation: VERTICAL});
-        body.add_child(new St.Widget({style_class: 'fpa-laptop-touchpad', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END, y_expand: true}));
+        body.add_child(new St.Widget({
+            style_class: 'fpa-laptop-touchpad',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+            y_expand: true,
+        }));
         row.add_child(side(sides.left, true));
         row.add_child(body);
         row.add_child(side(sides.right, false));
         return row;
     }
 
-    // Layout: Kompakte Liste – eine Zeile pro Slot, Probleme direkt in der Zeile.
+    // Layout: compact list – one row per slot, findings in the row.
     _list(slots, findings, sides) {
         const list = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-list'});
         for (const s of [...sides.left, ...sides.right]) {
@@ -228,15 +239,19 @@ export class ContentRenderer {
                 if (f.hint)
                     right.add_child(label(`→ ${f.hint}`, `fpa-list-hint fpa-${worst}`));
             }
-            if (slot.card)
-                right.add_child(new St.Icon({icon_name: STATUS_ICON[worst ?? 'ok'], style_class: `fpa-status-icon fpa-${worst ?? 'ok'}`}));
+            if (slot.card) {
+                right.add_child(new St.Icon({
+                    icon_name: STATUS_ICON[worst ?? 'ok'],
+                    style_class: `fpa-status-icon fpa-${worst ?? 'ok'}`,
+                }));
+            }
             row.add_child(right);
             list.add_child(row);
         }
         return list;
     }
 
-    // Layout: flache Kacheln 2×2 in Laptop-Anordnung.
+    // Layout: flat tiles, left and right side as columns.
     _tiles(slots, findings, sides) {
         const grid = new St.BoxLayout({style_class: 'fpa-tiles', x_expand: true});
         for (const column of [sides.left, sides.right]) {
@@ -249,7 +264,7 @@ export class ContentRenderer {
                 const icon = this._cardIcon(slot, status);
                 icon.y_align = Clutter.ActorAlign.CENTER;
                 tile.add_child(icon);
-                // Textblock vertikal zentriert: nur Name → mittig; mit Unterzeile → Name rückt nach oben
+                // Vertically centred: a lone name sits in the middle, with a second line it moves up.
                 const text = new St.BoxLayout({orientation: VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
                 text.add_child(label(this._name(slot), `fpa-tile-name${slot.card ? '' : ' fpa-dim'}`));
                 const sub = this._subline(slot, 'fpa-tile-detail');
@@ -266,8 +281,8 @@ export class ContentRenderer {
 }
 
 /**
- * Slots für die Top-Bar: ein Kartensymbol je Slot, linke und rechte Seite getrennt.
- * Stile: plain (ohne Rahmen), pill (Rahmen), dots (neutrale Symbole, Statuspunkt darunter).
+ * Slots for the top bar: one card icon per slot, left and right side separated.
+ * Styles: plain (no frame), pill (frame), dots (neutral icons, status dot below).
  */
 export function buildPanelPorts(ext, box, slots, findings, style, sides) {
     box.destroy_all_children();
@@ -278,9 +293,10 @@ export function buildPanelPorts(ext, box, slots, findings, style, sides) {
         const g = new St.BoxLayout({style_class: 'fpa-panel-group'});
         for (const s of group) {
             const status = slotStatus(slots[s], findings.filter(f => f.slot === s));
+            const colored = style !== 'dots' || status === 'empty';
             const icon = new St.Icon({
                 gicon: ext.gicon(slots[s].icon),
-                style_class: `system-status-icon fpa-panel-port ${style === 'dots' && status !== 'empty' ? '' : `fpa-${status}`}`,
+                style_class: `system-status-icon fpa-panel-port${colored ? ` fpa-${status}` : ''}`,
             });
             if (style === 'dots') {
                 const cell = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-panel-cell', y_align: Clutter.ActorAlign.CENTER});

@@ -1,8 +1,12 @@
-// Tests für extension/rules.js – ausführen mit:  node --test tests/
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Tests for extension/rules.js – run with: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {evaluate as evaluateFor, suggestLayout as suggestLayoutFor} from '../extension/rules.js';
+import {useGerman} from './german.mjs';
+
+useGerman();
 
 const M = JSON.parse(readFileSync(new URL('../extension/models/laptop13-amd7040.json', import.meta.url)));
 const evaluate = st => evaluateFor(st, M);
@@ -11,54 +15,55 @@ const suggestLayout = st => suggestLayoutFor(st, M);
 const state = slots => ({slots});
 const ids = findings => findings.map(f => `${f.id}@${f.slot}`);
 
-test('leere Slots ergeben keine Befunde', () => {
+test('empty slots give no findings', () => {
     assert.deepEqual(evaluate(state({})), []);
 });
 
-test('HDMI in Slot 2 ist ein Fehler, Vorschlag bevorzugt freie Display-Slots', () => {
+test('HDMI in slot 2 is an error, suggestion prefers free display slots', () => {
     const f = evaluate(state({2: {card: 'hdmi'}, 1: {card: 'usb-c'}}));
     assert.deepEqual(ids(f), ['display-unsupported@2']);
     assert.equal(f[0].severity, 'error');
     assert.deepEqual(f[0].suggestSlots, [3, 4, 1]);
 });
 
-test('DisplayPort in Slot 1, 3, 4 ist ok', () => {
+test('DisplayPort in slot 1, 3, 4 is fine', () => {
     for (const s of [1, 3, 4])
         assert.deepEqual(evaluate(state({[s]: {card: 'displayport'}})), []);
 });
 
-test('USB-C-Monitor (DP-Alt-Mode) in Slot 2 ist ein Fehler', () => {
+test('USB-C monitor (DP alt mode) in slot 2 is an error', () => {
     const f = evaluate(state({2: {card: 'usb-c', device: {displayAltMode: true}}}));
     assert.deepEqual(ids(f), ['display-unsupported@2']);
 });
 
-test('USB-A in Slot 1 und 3 warnt wegen Standby-Verbrauch, in 2 und 4 nicht', () => {
+test('USB-A in slot 1 and 3 warns about standby drain, in 2 and 4 not', () => {
     assert.deepEqual(ids(evaluate(state({1: {card: 'usb-a'}, 3: {card: 'usb-a'}}))),
         ['usb-a-power@1', 'usb-a-power@3']);
     assert.deepEqual(evaluate(state({2: {card: 'usb-a'}, 4: {card: 'usb-a'}})), []);
 });
 
-test('USB4-Gerät in Slot 2/4 warnt, in 1/3 nicht', () => {
+test('USB4 device in slot 2/4 warns, in 1/3 not', () => {
     assert.deepEqual(ids(evaluate(state({4: {card: 'usb-c', device: {usb4: true}}}))), ['usb4-limited@4']);
     assert.deepEqual(evaluate(state({3: {card: 'usb-c', device: {usb4: true}}})), []);
 });
 
-test('zwei Geräte mit > 1,5 A: Warnung zum 3-A-Budget + Hinweis für den begrenzten Port', () => {
+test('two devices wanting > 1.5 A: budget warning + hint for the limited port', () => {
     const f = evaluate(state({
         1: {card: 'usb-c', device: {laptopIsSource: true, requestedMa: 3000, offeredMa: 3000}},
         4: {card: 'usb-c', device: {laptopIsSource: true, requestedMa: 3000, offeredMa: 1500}},
     }));
     assert.deepEqual(ids(f), ['current-budget@null', 'current-budget-limited@4']);
-    assert.match(f[0].message, /Aktuell hat Slot 1 die 3 A/);
+    assert.equal(f[0].short, 'Slot 1 · 4 wollen 3 A – nur einer bekommt sie');
+    assert.equal(f[0].hint, 'hat: Slot 1');
 });
 
-test('ein Gerät mit 3 A allein ist ok', () => {
+test('a single 3 A device is fine', () => {
     assert.deepEqual(evaluate(state({
         1: {card: 'usb-c', device: {laptopIsSource: true, requestedMa: 3000, offeredMa: 3000}},
     })), []);
 });
 
-test('suggestLayout: HDMI aus Slot 2 und USB-A aus Slot 1 werden getauscht', () => {
+test('suggestLayout: swaps HDMI from slot 2 and USB-A from slot 1', () => {
     const r = suggestLayout(state({1: {card: 'usb-a'}, 2: {card: 'hdmi'}, 3: {card: 'usb-c'}, 4: {card: 'ethernet'}}));
     assert.equal(r.improves, true);
     assert.deepEqual(r.findings, []);
@@ -68,19 +73,19 @@ test('suggestLayout: HDMI aus Slot 2 und USB-A aus Slot 1 werden getauscht', () 
     ]);
 });
 
-test('suggestLayout: bereits optimale Belegung bleibt unverändert', () => {
+test('suggestLayout: an optimal arrangement stays unchanged', () => {
     const r = suggestLayout(state({1: {card: 'hdmi'}, 2: {card: 'usb-a'}, 3: {card: 'usb-c'}, 4: {card: 'usb-a'}}));
     assert.equal(r.improves, false);
     assert.deepEqual(r.moves, []);
 });
 
-test('suggestLayout: zwei Display-Karten + zwei USB-A → Displays nach 1/3 oder 4, USB-A nach 2/4', () => {
+test('suggestLayout: two display cards + two USB-A → displays to 1/3 or 4, USB-A to 2/4', () => {
     const r = suggestLayout(state({1: {card: 'usb-a'}, 2: {card: 'hdmi'}, 3: {card: 'usb-a'}, 4: {card: 'displayport'}}));
     assert.ok(r.findings.every(f => f.severity !== 'error'));
     assert.equal(r.slots[2].card, 'usb-a');
 });
 
-test('hängender Port: 1,5 A ohne Grund → Warnung; mit 3-A-Gerät woanders → keine', () => {
+test('stuck port: 1.5 A without reason → warning; with a 3 A device elsewhere → none', () => {
     const stuck = evaluate(state({4: {card: null, device: {offeredMa: 1500}}, 1: {card: null, device: {offeredMa: 3000}}}));
     assert.deepEqual(ids(stuck), ['port-stuck@4']);
     assert.equal(stuck[0].short, 'Slot 4 bietet nur 1,5 A');
@@ -91,16 +96,16 @@ test('hängender Port: 1,5 A ohne Grund → Warnung; mit 3-A-Gerät woanders →
     assert.deepEqual(ids(busy), []);
 });
 
-test('hängender Port: Netzteil-Slot zählt nicht', () => {
+test('stuck port: charger slot does not count', () => {
     assert.deepEqual(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, offeredMa: 1500, chargeW: 65}}})), []);
 });
 
-test('schwaches Netzteil (15 W) → Warnung, 65 W → ok', () => {
+test('weak charger (15 W) → warning, 65 W → fine', () => {
     assert.deepEqual(ids(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, chargeW: 15}}}))), ['charger-weak@3']);
     assert.deepEqual(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, chargeW: 65}}})), []);
 });
 
-test('USB-3-Gerät mit 480 Mbit/s → Warnung; USB-2-Gerät (HDMI-Karte) nicht', () => {
+test('USB 3 device at 480 Mbit/s → warning; USB 2 device (HDMI card) not', () => {
     const f = evaluate(state({2: {card: 'ethernet', device: {usbDevices: [{name: 'Ethernet', version: 3.2, speed: 480}]}}}));
     assert.deepEqual(ids(f), ['usb-slow@2']);
     assert.equal(f[0].short, 'Ethernet in Slot 2: nur USB 2');
@@ -108,7 +113,7 @@ test('USB-3-Gerät mit 480 Mbit/s → Warnung; USB-2-Gerät (HDMI-Karte) nicht',
     assert.deepEqual(evaluate(state({2: {card: 'ethernet', device: {usbDevices: [{name: 'Ethernet', version: 3.2, speed: 5000}]}}})), []);
 });
 
-test('Empfehlung trennt Slots mit Mittelpunkt', () => {
+test('recommendation separates slots with a middle dot', () => {
     const [f] = evaluate(state({2: {card: 'hdmi'}}));
     assert.equal(f.hint, 'Slot 1 · 3 · 4');
 });

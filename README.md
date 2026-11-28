@@ -1,240 +1,270 @@
 # Framework Port Advisor
 
-GNOME-Shell-Extension für Framework Laptops: zeigt, welche Erweiterungskarte in welchem
-Slot steckt, ob sie dort richtig ist – und wo sie besser aufgehoben wäre.
+A GNOME Shell extension for Framework Laptops: it shows which expansion card sits in which
+slot, whether it is in the right place – and where it would be better off.
 
-Grundlage ist Frameworks offizielle Port-Matrix (welcher Slot kann Display, USB4, Laden,
-wo kosten USB-A-Karten mehr Standby-Strom) plus eine pro Gerät gemessene Zuordnung der
-Type-C-Ports zu den physischen Slots.
+It is based on Framework's official port matrix (which slot supports display output,
+USB4, charging, where USB-A cards cost extra standby power) plus a per-device measured
+mapping of Type-C ports to physical slots.
 
-![Menü mit Kachelansicht](docs/menu.png)
+![Menu in the tiles layout](docs/menu.png)
 
-## Funktionen
+## Features
 
-- **Slot-Übersicht** im Panel-Menü – als Kacheln, Laptop-Skizze oder kompakte Liste;
-  optional direkt als vier Kartensymbole in der Top-Bar und als Kachel in den
-  Schnelleinstellungen
-- **Prüfungen und Empfehlungen** nach Frameworks Port-Matrix, z. B. „HDMI in Slot 2:
-  kein Bild → Slot 1 · 3 · 4“
-- **Benachrichtigung**, sobald beim Einstecken ein neues Problem entsteht
-- **Strom**: Ladeleistung des Netzteils, „max 1,5 A“ bei Slots mit reduziertem Angebot,
-  Erkennung eines hängenden Port-Controllers
-- **Standby-Messung**: Akkuverbrauch pro Stunde je Slot-Belegung – zeigt z. B., was eine
-  USB-A-Karte im falschen Slot tatsächlich kostet
-- **Verlauf** aller Ein-/Aussteckvorgänge und Probleme (hilfreich gegenüber dem Support)
+- **Slot overview** in the panel menu – as tiles, a laptop sketch or a compact list;
+  optionally as card icons directly in the top bar and as a Quick Settings tile
+- **Checks and recommendations** based on Framework's port matrix, e.g. "HDMI in slot 2:
+  no picture → Slot 1 · 3 · 4"
+- **Notification** as soon as plugging in causes a new problem
+- **Power**: charger wattage, "max 1.5 A" for slots with a reduced offer, detection of a
+  stuck port controller
+- **Standby measurement**: battery drain per hour for each slot arrangement – shows what a
+  USB-A card in the wrong slot actually costs
+- **History** of all plug events and problems (useful when talking to support)
+- **Translations**: English, German
 
-![Benachrichtigung](docs/notification.png)
+![Notification](docs/notification.png)
 
-## Unterstützte Modelle
+## Supported models
 
-| Modell | Profil | Port-Matrix |
+| Model | Profile | Port matrix |
 |---|---|---|
-| Framework Laptop 13 (AMD Ryzen 7040) | [`laptop13-amd7040`](extension/models/laptop13-amd7040.json), gemessen | [Framework KB](https://knowledgebase.frame.work/de/erweiterungskartenfunktionalitat-auf-dem-framework-laptop-13-(amd-ryzentm-7040-serie)-SkrVx7gAh), Stand 2026-01-21 |
+| Framework Laptop 13 (AMD Ryzen 7040) | [`laptop13-amd7040`](extension/models/laptop13-amd7040.json), measured | [Framework KB](https://knowledgebase.frame.work/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-7040-series-SkrVx7gAh), as of 2026-01-21 |
 
-Auf anderen Modellen zeigt die Extension „Dieses Modell wird noch nicht unterstützt“ und
-gibt bewusst keine Ratschläge – die Port-Matrix unterscheidet sich je Modell (Laptop 13
-Intel/AMD-Generationen, Laptop 12, Laptop 16 mit sechs Slots). Wie ein Profil entsteht,
-steht unter [Neues Modell hinzufügen](#neues-modell-hinzufügen).
+On other models the extension shows "This model is not supported yet" and deliberately
+gives no advice – the port matrix differs between models (Laptop 13 Intel/AMD
+generations, Laptop 12, Laptop 16 with six slots). See
+[Adding a model](#adding-a-model) for how to create a profile.
 
 ## Installation
 
-Voraussetzungen: GNOME Shell 50, `glib-compile-schemas` (Paket `libglib2.0-bin` o. ä.).
+Requirements: GNOME Shell 50, Python 3, `glib-compile-schemas` (package `libglib2.0-bin`
+or similar).
 
 ```sh
 git clone <repo-url> framework-port-advisor
 cd framework-port-advisor
-glib-compile-schemas extension/schemas
+tools/build.sh
 ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advisor@alexschmitz222.github.io
 ```
 
-Unter Wayland erkennt GNOME neue Extensions erst nach einem Ab- und Anmelden. Danach:
+`tools/build.sh` compiles the settings schema and the translations. On Wayland, GNOME
+only picks up new extensions after logging out and in again. Then:
 
 ```sh
 gnome-extensions enable framework-port-advisor@alexschmitz222.github.io
 ```
 
-Nach Updates (`git pull`) ebenfalls ab- und wieder anmelden; ändert sich das Schema,
-vorher erneut `glib-compile-schemas extension/schemas`.
+After updating (`git pull`), run `tools/build.sh` again and log out and in.
 
-## Bedienung
+## Usage
 
-Das Laptop-Symbol in der Top-Bar öffnet das Menü. Ein `?` hinter einem Kartennamen heißt:
-nur anhand des Stromverhaltens vermutet (siehe [Kartenerkennung](#kartenerkennung)).
-Gelb „max 1,5 A“: Der Slot bietet gerade nur 1,5 A an; „3 A“: Hier bekommt ein Gerät
-gerade mehr als 1,5 A.
+The laptop icon in the top bar opens the menu. A `?` after a card name means it was only
+inferred from its power behaviour (see [Card detection](#card-detection)). Yellow
+"max 1.5 A": the slot currently offers only 1.5 A; "3 A": a device currently gets more
+than 1.5 A here.
 
-Das Zahnrad im Menü öffnet die Einstellungen
-(oder `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`):
+The gear in the menu opens the preferences
+(or `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`):
 
-**Allgemein**
+**General**
 
-| Einstellung | Standard | |
+| Setting | Default | |
 |---|---|---|
-| Layout | Kacheln | Kacheln, Laptop-Skizze oder kompakte Liste |
-| Slots in der Leiste | aus | Kartensymbole aller Slots statt des Laptop-Symbols |
-| Stil in der Leiste | Schlicht | Schlicht, Statuspunkte oder Pille |
-| Kachel in den Schnelleinstellungen | an | Kachel „Ports“, hervorgehoben solange es ein Problem gibt |
-| Empfehlungen | an | besseren Slot vorschlagen („→ Slot 1 · 3 · 4“) |
-| Umstecken vorschlagen | aus | optimale Belegung als Ganzes („Tauschen: Slot 2 ↔ 1“) |
-| Benachrichtigungen | an | Hinweis bei neuen Problemen |
+| Layout | Tiles | tiles, laptop sketch or compact list |
+| Slots in the top bar | off | card icons of all slots instead of the laptop icon |
+| Top bar style | Plain | plain, status dots or pill |
+| Quick Settings tile | on | "Ports" tile, highlighted while there is a problem |
+| Recommendations | on | suggest a better slot ("→ Slot 1 · 3 · 4") |
+| Suggest rearranging | off | best arrangement as a whole ("Swap: slot 2 ↔ 1") |
+| Notifications | on | notify about new problems |
 
-Außerdem: erkanntes Modell und Link zur Port-Matrix.
+It also shows the detected model with a link to its port matrix.
 
-**Standby** – Verbrauch je Belegung und die letzten Messungen.
-**Verlauf** – Ein-/Ausstecken und Probleme mit Zeitstempel.
+**Standby** – drain per arrangement and the latest measurements.
+**History** – plug events and problems with timestamps.
 
-![Standby-Auswertung](docs/standby.png)
+![Standby page](docs/standby.png)
 
-### Prüfungen
+### Checks
 
-| Befund | Bedeutung |
+| Finding | Meaning |
 |---|---|
-| HDMI/DP in Slot N: kein Bild | Slot hat laut Port-Matrix keine Display-Ausgabe |
-| USB-A in Slot N: mehr Standby-Verbrauch | Retimer in diesem Slot verbrauchen mehr Strom (laut Framework) |
-| USB4 in Slot N: nur USB 3.2 | noch inaktiv, siehe [Grenzen](#bekannte-grenzen) |
-| Slot N · M wollen 3 A | nur ein Slot bekommt gleichzeitig 3 A (first come, first served) |
-| Slot N bietet nur 1,5 A | ohne dass ein anderer Slot die 3 A belegt – der Port-Controller hängt vermutlich; hilft meist ein Mainboard-Reset bzw. kurzes Abklemmen des Akkus |
-| Netzteil in Slot N: nur X W | unter der Mindestleistung des Modells (Standard 45 W) |
-| Gerät in Slot N: nur USB 2 | USB-3-Gerät läuft mit ≤ 480 Mbit/s – neu einstecken, anderes Kabel |
+| HDMI/DP in slot N: no picture | the slot has no display output according to the port matrix |
+| USB-A in slot N: higher standby drain | the retimers in this slot draw more power (according to Framework) |
+| USB4 in slot N: USB 3.2 only | not active yet, see [Known limitations](#known-limitations) |
+| Slots N · M want 3 A | only one slot gets 3 A at a time (first come, first served) |
+| Slot N only offers 1.5 A | although no other slot holds the 3 A – the port controller is probably stuck; a mainboard reset or briefly disconnecting the battery usually helps |
+| Charger in slot N: only X W | below the model's minimum (default 45 W) |
+| Device in slot N: USB 2 only | a USB 3 device runs at ≤ 480 Mbit/s – replug, try another cable |
 
-### Standby-Messung
+### Standby measurement
 
-Bei jedem Standby im Akkubetrieb (mindestens 15 Minuten) wird der Akkustand vorher und
-nachher festgehalten und als „% pro Stunde“ der damaligen Slot-Belegung zugeordnet.
-Die geschlafene Zeit ergibt sich aus Wanduhr minus monotoner Uhr (die im Standby
-stillsteht) – das funktioniert auch, wenn GNOME die Extension beim Sperren deaktiviert.
-Nicht gewertet werden Messungen mit Netzteil, mit langer Wachphase dazwischen oder über
-einen Neustart hinweg.
+During every standby on battery (at least 15 minutes) the battery level before and after
+is recorded and assigned as "% per hour" to the slot arrangement at that time. The time
+spent asleep is the wall clock minus the monotonic clock (which stands still during
+standby) – this works even though GNOME disables the extension while the screen is
+locked. Records with a charger connected, a long awake phase in between or a reboot are
+not counted.
 
-### Kartenerkennung
+### Card detection
 
-Die Erkennung liest nur `/sys` (kein Root, keine Hintergrunddienste) und fragt alle 2 s ab.
+Detection only reads `/sys` (no root, no background services) and polls every 2 s.
 
-| Karte | Erkennung |
+| Card | Detection |
 |---|---|
-| HDMI | USB-ID `32ac:0002` – nur ~2 s nach dem Einstecken sichtbar, wird gemerkt; sonst Type-C-Partner mit 680 mA → vermutet |
-| DisplayPort | USB-ID `32ac:0003` (nicht selbst gemessen) |
-| SD | `32ac:0009` – nur mit eingesteckter Speicherkarte |
+| HDMI | USB id `32ac:0002` – only visible for ~2 s after plugging in, then remembered; otherwise a Type-C partner requesting 680 mA → guessed |
+| DisplayPort | USB id `32ac:0003` (not measured) |
+| SD | `32ac:0009` – only while a memory card is inserted |
 | Ethernet | `0bda:8156` |
-| USB-A | Type-C-Partner ohne PD-Anforderung und ohne USB-Gerät → vermutet |
-| Netzteil | Laptop bezieht Strom; Anzeige der Leistung |
-| USB-C-Karte ohne Gerät, SD-Karte ohne Speicherkarte | unsichtbar → „leer oder nicht erkennbar“ |
+| USB-A | Type-C partner without PD request and without USB device → guessed |
+| Charger | the laptop draws power; wattage is shown |
+| USB-C card without device, SD card without memory card | invisible → shown as empty |
 
-DisplayPort-Alt-Mode meldet die Firmware nicht; Display-Karten werden daher am Typ erkannt.
+The firmware does not report DisplayPort alt mode, so display cards are recognised by
+their type.
 
-## Daten und Datenschutz
+## Data and privacy
 
-Alles bleibt lokal. Die Extension liest `/sys`, schreibt nur unter
-`~/.local/state/framework-port-advisor/` (Standby-Messungen, Verlauf, letzter Messpunkt)
-und sendet nichts.
+Everything stays local. The extension reads `/sys`, writes only to
+`~/.local/state/framework-port-advisor/` (standby records, history, last measuring point)
+and sends nothing anywhere.
 
-## Bekannte Grenzen
+## Known limitations
 
-- **Ein Modell**: bisher nur Laptop 13 (AMD Ryzen 7040) – Profile für weitere Modelle
-  sind willkommen.
-- **USB4-Geräte** werden noch keinem Slot zugeordnet (dafür fehlt eine Messung mit einem
-  echten USB4-/Thunderbolt-Gerät), daher ist die USB4-Prüfung inaktiv.
-- **3-A-Budget**: Dass die übrigen Ports auf 1,5 A fallen, sobald ein Gerät 3 A belegt,
-  ist noch nicht mit zwei Geräten gleichzeitig gemessen; angezeigt wird, was die Ports
-  selbst melden.
-- **Komplett tote Slots** (keinerlei Type-C-Ereignis) sind für die Extension unsichtbar;
-  `tools/probe.py` deckt sie auf.
-- **Sprache**: Oberfläche nur auf Deutsch.
+- **One model** so far: Laptop 13 (AMD Ryzen 7040) – profiles for other models are welcome.
+- **USB4 devices** are not mapped to a slot yet (this needs a measurement with a real
+  USB4/Thunderbolt device), so the USB4 check is inactive.
+- **3 A budget**: that the other ports drop to 1.5 A once a device holds 3 A has not been
+  measured with two devices at the same time; the extension shows what the ports report.
+- **Completely dead slots** (no Type-C event at all) are invisible to the extension;
+  `tools/probe.py` reveals them.
 
-## Neues Modell hinzufügen
+## Adding a model
 
-Ein Modellprofil (`extension/models/<id>.json`) enthält:
+A model profile (`extension/models/<id>.json`) contains:
 
 ```jsonc
 {
   "id": "laptop13-amd7040",
   "name": "Framework Laptop 13 (AMD Ryzen 7040)",
-  "match": ["Laptop 13 (AMD Ryzen 7040Series)"],      // /sys/class/dmi/id/product_name
-  "source": {"title": "…", "url": "…", "date": "2026-01-21"},  // KB-Artikel zur Port-Matrix
-  "measured": "diagnostics/probe-…",                  // Messung, aus der die Ports stammen
-  "sides": {"left": [1, 2], "right": [3, 4]},         // Lage der Slots, je Seite von oben nach unten wie in Frameworks Abbildung
+  "match": ["Laptop 13 (AMD Ryzen 7040Series)"],       // /sys/class/dmi/id/product_name
+  "source": {"title": "…", "url": "…", "date": "2026-01-21"},  // KB article with the port matrix
+  "measured": "diagnostics/probe-…",                   // measurement the ports come from
+  "sides": {"left": [1, 2], "right": [3, 4]},          // slot positions, top to bottom as in Framework's figure
   "current": {"defaultMa": 1500, "highMa": 3000, "highPowerPorts": 1},
   "chargerMinW": 45,
   "slots": {
     "1": {
-      "label": "oben links",
-      "charging": true, "display": true, "usb": "usb4", "usbAHighPower": true,   // aus der Port-Matrix
-      "typecPort": "port3", "usbRootPorts": ["usb7-port1", "usb8-port1"]         // gemessen
+      "label": "top left",
+      "charging": true, "display": true, "usb": "usb4", "usbAHighPower": true,   // from the port matrix
+      "typecPort": "port3", "usbRootPorts": ["usb7-port1", "usb8-port1"]         // measured
     }
   }
 }
 ```
 
-So entsteht es:
+How to create one:
 
-1. **Port-Matrix**: Frameworks Knowledge-Base-Artikel „Erweiterungskartenfunktionalität“
-   bzw. „Expansion Card Functionality“ für das Modell suchen.
-2. **Messen**: alle Slots leeren und `./tools/probe.py ethernet hdmi usb-a netzteil`
-   (bei sechs Slots `--slots 1,2,3,4,5,6`) – das Tool führt Schritt für Schritt durchs
-   Umstecken und schreibt `diagnostics/probe-<zeit>/modell-entwurf.json`.
-3. **Ausfüllen**: im Entwurf die `TODO`/`null`-Felder aus der Port-Matrix ergänzen,
-   `_messung` entfernen.
-4. **Testen**: Datei nach `~/.config/framework-port-advisor/models/` kopieren (eigene
-   Profile überschreiben mitgelieferte mit gleicher `id`), ab- und anmelden. Fehlerhafte
-   Profile werden mit Begründung im Shell-Log gemeldet
+1. **Port matrix**: find Framework's knowledge base article "Expansion Card
+   Functionality" for the model.
+2. **Measure**: empty all slots and run `./tools/probe.py ethernet hdmi usb-a charger`
+   (with six slots add `--slots 1,2,3,4,5,6`). The tool walks you through every step and
+   writes `diagnostics/probe-<time>/model-draft.json`.
+3. **Fill in**: complete the `TODO`/`null` fields of the draft from the port matrix and
+   remove `_measurement`. Slot labels like "top left" are translated; other labels are
+   shown as they are.
+4. **Try it**: copy the file to `~/.config/framework-port-advisor/models/` (user profiles
+   override bundled ones with the same `id`), then log out and in. Invalid profiles are
+   reported with a reason in the shell log
    (`journalctl -b -o cat /usr/bin/gnome-shell | grep framework-port-advisor`).
-5. **Beitragen**: Profil nach `extension/models/` und Messung nach `diagnostics/` –
-   `node --test tests/` prüft alle mitgelieferten Profile.
+5. **Contribute**: profile to `extension/models/`, measurement to `diagnostics/` –
+   `npm test` validates all bundled profiles.
 
-## Entwicklung
+## Translating
+
+Source strings are English. Translations live in `po/`:
+
+```sh
+tools/i18n.py update            # refresh po/*.pot and merge into po/*.po
+cp po/*.pot po/fr.po            # start a new language, then fill in the msgstr lines
+tools/i18n.py check             # list missing translations
+tools/build.sh                  # compile into extension/locale/
+```
+
+`tools/i18n.py` uses `xgettext`/`msgmerge`/`msgfmt` when installed and falls back to a
+small built-in implementation otherwise.
+
+## Development
 
 ```
 extension/
-  extension.js   Panel-Element, Schnelleinstellungen, Polling, Standby-Messung, Verlauf
-  ui.js          Darstellung (Layouts, Top-Bar-Symbole)
-  prefs.js       Einstellungsfenster (libadwaita)
-  sysfs.js       liest Type-C, USB, Stromversorgung, Akku aus /sys
-  detect.js      erkennt Karten je Slot                    ┐
-  rules.js       Prüfungen und Layout-Vorschlag            │ reine ES-Module,
-  model.js       Modellprofile: Auswahl, Validierung       │ mit node testbar
-  standby.js     Standby-Auswertung                        ┘
-  models.js      lädt Modellprofile (mitgeliefert + ~/.config)
-  store.js       JSON-Ablage unter ~/.local/state
-  models/        Modellprofile
-  schemas/       GSettings-Schema
-  icons/         symbolische Icons
-tests/           node --test tests/
+  extension.js   panel item, Quick Settings tile, polling, standby measurement, history
+  ui.js          presentation (layouts, top bar icons)
+  prefs.js       preferences window (libadwaita)
+  sysfs.js       reads Type-C, USB, power supplies and battery from /sys
+  detect.js      detects the card in each slot                 ┐
+  rules.js       checks and layout suggestion                  │ pure ES modules,
+  model.js       model profiles: selection, validation         │ testable with node
+  standby.js     standby evaluation                            │
+  i18n.js        gettext helpers for the pure modules          ┘
+  models.js      loads model profiles (bundled + ~/.config)
+  store.js       JSON store in ~/.local/state
+  models/        model profiles
+  schemas/       GSettings schema
+  icons/         symbolic icons
+po/              translations
+tests/           npm test
 tools/
-  diagnose.py    Schnappschuss von Type-C, USB4, USB-Controllern und -Geräten
-  probe.py       geführter Slot-Test → Modellprofil-Entwurf
-  fake_sysfs.py  nachgebautes /sys für Tests und Vorschau
-  preview.sh     Screenshot der Extension in einer unsichtbaren GNOME Shell
-diagnostics/     Messungen (Laptop 13 AMD 7040)
-docs/            Screenshots für dieses README
+  build.sh       compile schema and translations; "pack" builds the extensions.gnome.org zip
+  i18n.py        extract, update, compile and check translations
+  diagnose.py    snapshot of Type-C, USB4, USB controllers and devices
+  probe.py       guided slot test → model profile draft
+  fake_sysfs.py  fake /sys for tests and previews
+  preview.sh     screenshot of the extension in an invisible GNOME Shell
+diagnostics/     measurements (Laptop 13 AMD 7040)
+docs/            screenshots for this README
 ```
 
-Python-Tools: nur Standardbibliothek, kein Root. Seriennummern und USB4-IDs lassen sie
-standardmäßig weg (`diagnose.py --serial` nimmt sie auf).
+Python tools use the standard library only and need no root. They leave out serial
+numbers and USB4 ids by default (`diagnose.py --serial` includes them).
 
-**Tests**
+**Tests and lint** (Node.js, development only):
 
 ```sh
-node --test tests/
+npm install
+npm test
+npm run lint
 ```
 
-**Vorschau ohne Umstecken** – startet eine unsichtbare GNOME Shell mit eigenem
-Session-Bus, eigenen Einstellungen, eigenem Zustandsordner und nachgebautem `/sys`;
-die eigene Sitzung bleibt unberührt:
+ESLint follows the [GJS style guide](https://gjs.guide/guides/gjs/style-guide.html).
+
+**Package for extensions.gnome.org**: `tools/build.sh pack` creates
+`build/<uuid>.shell-extension.zip` with only the files the extension needs.
+
+**Preview without replugging** – starts an invisible GNOME Shell with its own session
+bus, settings, state directory and a fake `/sys`; your own session is not touched:
 
 ```sh
-tools/preview.sh menu.png "1=usb-a 2=hdmi 3=netzteil 4=ethernet" tiles false
-tools/preview.sh notify.png "1=hdmi 2=usb-a" tiles false "1=usb-a 2=hdmi"   # Benachrichtigung
-QS=1 tools/preview.sh qs.png "1=hdmi 2=usb-a" tiles true                     # Schnelleinstellungen
-PREFS=1 PREFS_PAGE=standby tools/preview.sh prefs.png "1=leer"              # Einstellungen
-MODEL=unbekannt tools/preview.sh unsupported.png "1=hdmi" tiles false        # Gerät ohne Profil
+tools/preview.sh menu.png "1=usb-a 2=hdmi 3=charger 4=ethernet"
+tools/preview.sh notify.png "1=hdmi 2=usb-a" tiles false "1=usb-a 2=hdmi"     # notification
+QS=1 tools/preview.sh qs.png "1=hdmi 2=usb-a" tiles true                       # Quick Settings
+PREFS=1 PREFS_PAGE=standby tools/preview.sh prefs.png "1=empty"               # preferences
+MODEL=unknown tools/preview.sh unsupported.png "1=hdmi"                        # device without profile
+UI_LANG=de_DE.UTF-8 tools/preview.sh menu-de.png "1=hdmi 2=usb-a"              # German UI
 ```
 
-Karten für Szenarien: `leer`, `hdmi`, `hdmi-alt` (ohne USB-Gerät), `usb-a`, `ethernet`,
-`sd`, `netzteil`, `geraet`. Weitere Optionen stehen im Kopf von `tools/preview.sh`.
+Cards for scenarios: `empty`, `hdmi`, `hdmi-alt` (no USB device), `usb-a`, `ethernet`,
+`sd`, `charger`, `device`. More options are documented at the top of `tools/preview.sh`.
 
-**Shell-Log**: `journalctl -f -o cat /usr/bin/gnome-shell`
+**Shell log**: `journalctl -f -o cat /usr/bin/gnome-shell`
 
-## Quellen
+## License
 
-- Framework Knowledge Base: [Erweiterungskartenfunktionalität auf dem Framework Laptop 13 (AMD Ryzen 7040 Serie)](https://knowledgebase.frame.work/de/erweiterungskartenfunktionalitat-auf-dem-framework-laptop-13-(amd-ryzentm-7040-serie)-SkrVx7gAh)
-- Messungen: [`diagnostics/`](diagnostics/)
+GPL-2.0-or-later, see [LICENSE](LICENSE).
+
+## Sources
+
+- Framework knowledge base: [Expansion Card Functionality on Framework Laptop 13 (AMD Ryzen 7040 Series)](https://knowledgebase.frame.work/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-7040-series-SkrVx7gAh)
+- GNOME: [extension review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html), [translations](https://gjs.guide/extensions/development/translations.html)
+- Measurements: [`diagnostics/`](diagnostics/)

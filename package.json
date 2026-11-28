@@ -1,0 +1,16 @@
+{
+  "name": "framework-port-advisor",
+  "private": true,
+  "type": "module",
+  "description": "Development tooling only (tests, lint) – the extension itself has no npm dependencies.",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "test": "node --test tests/",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}

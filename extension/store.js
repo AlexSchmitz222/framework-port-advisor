@@ -1,10 +1,13 @@
-// Kleine JSON-Ablage unter $XDG_STATE_HOME/framework-port-advisor/ (Standby-Messungen, Verlauf).
-// Wird von der Extension geschrieben und vom Einstellungsfenster gelesen.
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Small JSON store in $XDG_STATE_HOME/framework-port-advisor/ (standby records, history,
+// last measuring point). Written by the extension, read by the preferences window.
 
 import GLib from 'gi://GLib';
 
 export const STANDBY = 'standby.json';
 export const EVENTS = 'events.json';
+export const LAST_POINT = 'last-point.json';
 const LIMITS = {[STANDBY]: 200, [EVENTS]: 300};
 
 function dir() {
@@ -17,7 +20,7 @@ export function load(name) {
         const data = ok ? JSON.parse(new TextDecoder().decode(bytes)) : [];
         return Array.isArray(data) ? data : [];
     } catch {
-        return [];
+        return [];      // not written yet or damaged – start empty
     }
 }
 
@@ -26,11 +29,11 @@ export function save(name, items) {
         GLib.mkdir_with_parents(dir(), 0o700);
         GLib.file_set_contents(GLib.build_filenamev([dir(), name]), JSON.stringify(items));
     } catch (e) {
-        console.error(`[framework-port-advisor] ${name} nicht speicherbar: ${e}`);
+        console.error(`[framework-port-advisor] cannot write ${name}: ${e}`);
     }
 }
 
-/** Eintrag anhängen, älteste Einträge über dem Limit verwerfen. */
+/** Appends an entry and drops the oldest ones above the limit. */
 export function append(name, item) {
     const items = load(name);
     items.push(item);

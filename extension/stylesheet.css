@@ -1,10 +1,11 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Framework Port Advisor */
 
 .fpa-menu {
     min-width: 21em;
 }
 
-/* Statusfarben */
+/* Status colours */
 .fpa-error   { color: #ed333b; }
 .fpa-warning { color: #e5a50a; }
 .fpa-info    { color: #62a0ea; }
@@ -32,14 +33,14 @@
     background-color: rgba(255, 255, 255, 0.25);
 }
 
-/* Stil „Pille“: dünner Rahmen */
+/* Style "pill": thin frame */
 .fpa-panel-pill {
     padding: 1px 7px;
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 999px;
 }
 
-/* Stil „Statuspunkte“: neutrale Symbole, kleiner Punkt darunter */
+/* Style "dots": neutral icons, small dot below */
 .fpa-panel-dots .fpa-panel-divider {
     background-color: transparent;
     width: 2px;
@@ -68,7 +69,7 @@
     color: rgba(255, 255, 255, 0.4);
 }
 
-/* ---- gemeinsame Elemente --------------------------------------------- */
+/* ---- Shared elements ------------------------------------------------- */
 
 .fpa-card-icon {
     icon-size: 16px;
@@ -103,7 +104,7 @@
     font-size: 0.9em;
 }
 
-/* ---- Layout 1: Laptop-Skizze ----------------------------------------- */
+/* ---- Layout: laptop sketch ------------------------------------------- */
 
 .fpa-laptop {
     spacing: 0;
@@ -162,7 +163,7 @@
     border-radius: 3px;
 }
 
-/* ---- Layout 2: Kompakte Liste ---------------------------------------- */
+/* ---- Layout: compact list -------------------------------------------- */
 
 .fpa-list {
     spacing: 4px;
@@ -195,7 +196,7 @@
     icon-size: 14px;
 }
 
-/* ---- Layout 3: Kacheln ----------------------------------------------- */
+/* ---- Layout: tiles --------------------------------------------------- */
 
 .fpa-tiles {
     spacing: 8px;
@@ -210,7 +211,7 @@
     padding: 8px 10px;
     border-radius: 12px;
     background-color: rgba(127, 127, 127, 0.12);
-    min-height: 36px;   /* Platz für Name + Unterzeile, alle Kacheln gleich hoch */
+    min-height: 36px;   /* room for name + second line, all tiles the same height */
 }
 
 .fpa-tile-empty {
@@ -242,7 +243,7 @@
 .fpa-dot-warning { background-color: #e5a50a; }
 .fpa-dot-error   { background-color: #ed333b; }
 
-/* ---- Strom / Unterzeile / Kopfzeile -------------------------------------- */
+/* ---- Current / second line / gear ------------------------------------ */
 
 .fpa-subline {
     spacing: 6px;
@@ -257,7 +258,7 @@
     font-weight: bold;
 }
 
-/* Menüeinträge mit Inhalt: Abstände wie bei mpris-label */
+/* Menu items with content: spacing like mpris-label */
 .fpa-card-item {
     padding: 6px 10px;
 }
@@ -266,7 +267,7 @@
     spacing: 8px;
 }
 
-/* Zahnrad: wie mpris-label (.mpris-label-card-settings) */
+/* Gear button: like mpris-label (.mpris-label-card-settings) */
 .fpa-settings-button {
     padding: 4px;
     border-radius: 99px;

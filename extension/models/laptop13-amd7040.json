@@ -5,8 +5,8 @@
     "Laptop 13 (AMD Ryzen 7040Series)"
   ],
   "source": {
-    "title": "Erweiterungskartenfunktionalität auf dem Framework Laptop 13 (AMD Ryzen 7040 Serie)",
-    "url": "https://knowledgebase.frame.work/de/erweiterungskartenfunktionalitat-auf-dem-framework-laptop-13-(amd-ryzentm-7040-serie)-SkrVx7gAh",
+    "title": "Expansion Card Functionality on Framework Laptop 13 (AMD Ryzen 7040 Series)",
+    "url": "https://knowledgebase.frame.work/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-7040-series-SkrVx7gAh",
     "date": "2026-01-21"
   },
   "measured": "diagnostics/probe-20261128-221915",
@@ -28,7 +28,7 @@
   "chargerMinW": 45,
   "slots": {
     "1": {
-      "label": "oben links",
+      "label": "top left",
       "charging": true,
       "display": true,
       "usb": "usb4",
@@ -40,7 +40,7 @@
       ]
     },
     "2": {
-      "label": "unten links",
+      "label": "bottom left",
       "charging": true,
       "display": false,
       "usb": "usb3.2",
@@ -52,7 +52,7 @@
       ]
     },
     "3": {
-      "label": "oben rechts",
+      "label": "top right",
       "charging": true,
       "display": true,
       "usb": "usb4",
@@ -64,7 +64,7 @@
       ]
     },
     "4": {
-      "label": "unten rechts",
+      "label": "bottom right",
       "charging": true,
       "display": true,
       "usb": "usb3.2",

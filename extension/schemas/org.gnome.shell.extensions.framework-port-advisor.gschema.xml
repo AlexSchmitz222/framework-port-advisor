@@ -14,31 +14,31 @@
           path="/org/gnome/shell/extensions/framework-port-advisor/">
     <key name="panel-ports" type="b">
       <default>false</default>
-      <summary>Alle Slots direkt in der Top-Bar anzeigen</summary>
+      <summary>Show all slots directly in the top bar</summary>
     </key>
     <key name="panel-style" enum="org.gnome.shell.extensions.framework-port-advisor.PanelStyle">
       <default>'plain'</default>
-      <summary>Darstellung der Slots in der Top-Bar</summary>
+      <summary>Style of the slots in the top bar</summary>
     </key>
     <key name="quick-settings" type="b">
       <default>true</default>
-      <summary>Kachel in den Schnelleinstellungen anzeigen</summary>
+      <summary>Show a Quick Settings tile</summary>
     </key>
     <key name="popup-layout" enum="org.gnome.shell.extensions.framework-port-advisor.Layout">
       <default>'tiles'</default>
-      <summary>Layout des Popup-Menüs</summary>
+      <summary>Layout of the popup menu</summary>
     </key>
     <key name="recommendations" type="b">
       <default>true</default>
-      <summary>Empfehlungen anzeigen (besserer Slot)</summary>
+      <summary>Show recommendations (better slot)</summary>
     </key>
     <key name="swap-suggestion" type="b">
       <default>false</default>
-      <summary>Umstecken vorschlagen (z. B. „Tauschen: Slot 2 ↔ 1“)</summary>
+      <summary>Suggest rearranging (e.g. "Swap: slot 2 ↔ 1")</summary>
     </key>
     <key name="notifications" type="b">
       <default>true</default>
-      <summary>Benachrichtigung bei neuen Problemen</summary>
+      <summary>Notify about new problems</summary>
     </key>
   </schema>
 </schemalist>

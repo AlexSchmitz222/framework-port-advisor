@@ -1,37 +1,40 @@
 #!/usr/bin/env bash
-# Vorschau der Extension ohne Umstecken und ohne die eigene Sitzung anzufassen:
-# startet eine unsichtbare GNOME Shell (headless, eigener Session-Bus, eigene
-# Einstellungen) mit nachgebautem sysfs und speichert einen Screenshot.
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Screenshot of the extension without replugging anything and without touching your
+# own session: starts an invisible GNOME Shell (headless, own session bus, own
+# settings and state) with a fake sysfs tree.
 #
-#   tools/preview.sh AUSGABE.png "1=usb-a 2=hdmi 3=netzteil 4=leer" [laptop|list|tiles] [true|false] ["NACHHER"]
+#   tools/preview.sh OUT.png "1=usb-a 2=hdmi 3=charger 4=empty" [tiles|laptop|list] [true|false] ["AFTER"]
 #
-# 4. Argument: Slots in der Top-Bar anzeigen. 5. Argument (optional): Steckszenario,
-# auf das nach dem Start umgestellt wird – zeigt dann die Benachrichtigung statt des Menüs.
-# Mit PREFS=1 wird stattdessen das Einstellungsfenster abfotografiert (PREFS_PAGE=standby|verlauf).
-# Weitere Umgebungsvariablen:
-#   QS=1                Schnelleinstellungen samt Kachel-Menü öffnen statt des Panel-Menüs
-#   PANEL_STYLE=dots    Stil in der Leiste (plain|pill|dots)
-#   SEED_STATE=VERZ     Inhalt (standby.json, events.json) als Zustand der Extension vorladen
-#   MODEL=unbekannt     Gerät ohne Profil simulieren (sonst Modell-ID aus extension/models/)
+# 4th argument: show the slots in the top bar. 5th argument (optional): arrangement to
+# switch to after start-up – the screenshot then shows the notification instead of the menu.
+# Environment variables:
+#   PREFS=1             screenshot of the preferences window (PREFS_PAGE=general|standby|history)
+#   QS=1                open Quick Settings with the tile menu instead of the panel menu
+#   PANEL_STYLE=dots    top bar style (plain|pill|dots)
+#   SEED_STATE=DIR      preload state (standby.json, events.json)
+#   MODEL=unknown       simulate a device without a profile (else a model id from extension/models/)
+#   UI_LANG=de_DE.UTF-8 UI language (default: English)
 set -euo pipefail
 
-OUT=$(realpath -m "$1"); SCENARIO=$2; LAYOUT=${3:-laptop}; PANEL=${4:-false}; AFTER=${5:-}
+UI_LANG=${UI_LANG:-C.UTF-8}
+OUT=$(realpath -m "$1"); SCENARIO=$2; LAYOUT=${3:-tiles}; PANEL=${4:-false}; AFTER=${5:-}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 UUID=framework-port-advisor@alexschmitz222.github.io
 WORK=$(mktemp -d)
-RT=$HOME/.cache/fpa-rt.$$          # kurzer Pfad: Wayland-Sockets dürfen max. 108 Zeichen lang sein
+RT=$HOME/.cache/fpa-rt.$$          # short path: Wayland socket paths are limited to 108 bytes
 trap 'rm -rf "$WORK" "$RT"' EXIT
 mkdir -p "$WORK/data/gnome-shell/extensions" "$WORK/config/glib-2.0/settings" "$WORK/cache" "$WORK/state/framework-port-advisor" "$RT"
 [ -n "${SEED_STATE:-}" ] && cp "$SEED_STATE"/*.json "$WORK/state/framework-port-advisor/"
 chmod 700 "$RT"
 ln -s "$REPO/extension" "$WORK/data/gnome-shell/extensions/$UUID"
-glib-compile-schemas "$REPO/extension/schemas"
+"$REPO/tools/build.sh" >/dev/null
 python3 "$REPO/tools/fake_sysfs.py" "$WORK/sys" "$SCENARIO" ${MODEL:-}
 printf "[org/gnome/shell]\nenabled-extensions=['%s']\ndisable-user-extensions=false\n[org/gnome/shell/extensions/framework-port-advisor]\npopup-layout='%s'\npanel-ports=%s\npanel-style='%s'\n" \
     "$UUID" "$LAYOUT" "$PANEL" "${PANEL_STYLE:-plain}" > "$WORK/config/glib-2.0/settings/keyfile"
 
 cat > "$WORK/shot.js" <<'EOF'
-// Als erlaubter Absender (MediaKeys) auf dem privaten Bus anmelden und Screenshot anfordern.
+// Own an allowed sender name (MediaKeys) on the private bus and request a screenshot.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 const [file] = ARGV;
@@ -67,7 +70,7 @@ kill $PID; wait $PID 2>/dev/null || true
 EOF
 
 OPEN=1; [ -n "${QS:-}" ] && OPEN=qs; { [ -n "$AFTER" ] || [ -n "${PREFS:-}" ]; } && OPEN=
-env -i HOME="$HOME" PATH="$PATH" USER="$USER" WORK="$WORK" REPO="$REPO" OUT="$OUT" AFTER="$AFTER" MODEL="${MODEL:-}" \
+env -i HOME="$HOME" PATH="$PATH" USER="$USER" LANG="$UI_LANG" LANGUAGE="${UI_LANG%%_*}" WORK="$WORK" REPO="$REPO" OUT="$OUT" AFTER="$AFTER" MODEL="${MODEL:-}" \
     PREFS="${PREFS:-}" FPA_PREFS_PAGE="${PREFS_PAGE:-}" \
     FPA_SYSFS_ROOT="$WORK/sys" FPA_DEBUG_OPEN_MENU="$OPEN" \
     XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" XDG_STATE_HOME="$WORK/state" \
@@ -77,4 +80,4 @@ env -i HOME="$HOME" PATH="$PATH" USER="$USER" WORK="$WORK" REPO="$REPO" OUT="$OU
 if grep -qE "JS ERROR|$UUID" "$WORK/shell.log"; then
     grep -E "JS ERROR|$UUID" -A3 "$WORK/shell.log" >&2
 fi
-[ -f "$OUT" ] && echo "Screenshot: $OUT" || { echo "Kein Screenshot erzeugt" >&2; exit 1; }
+[ -f "$OUT" ] && echo "Screenshot: $OUT" || { echo "No screenshot created" >&2; exit 1; }

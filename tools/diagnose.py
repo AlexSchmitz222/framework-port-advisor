@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Diagnose-Schnappschuss für framework-port-advisor.
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Diagnostic snapshot for framework-port-advisor.
 
-Gibt den Zustand der USB-C-Ports (/sys/class/typec), der USB4/Thunderbolt-
-Geräte und aller USB-Geräte (/sys/bus/usb/devices) aus – samt aufgelöstem
-sysfs-Pfad und dem zuständigen Controller (USB4-Router-xHCI vs. reines xHCI).
+Prints the state of the USB-C ports (/sys/class/typec), USB4/Thunderbolt devices
+and all USB devices (/sys/bus/usb/devices) – including the resolved sysfs path
+and the responsible controller (USB4 router xHCI vs. plain xHCI).
 
-Nur Standardbibliothek, kein Root nötig.
+Standard library only, no root needed.
 
-Beispiele:
-    ./tools/diagnose.py "slot1=hdmi slot2=leer slot3=usb-a slot4=netzteil"
-    ./tools/diagnose.py --save "slot1=hdmi slot2=leer slot3=usb-a slot4=netzteil"
-    ./tools/diagnose.py -o /tmp/test.txt "slot1=leer"
+Examples:
+    ./tools/diagnose.py "slot1=hdmi slot2=empty slot3=usb-a slot4=charger"
+    ./tools/diagnose.py --save "slot1=hdmi slot2=empty slot3=usb-a slot4=charger"
+    ./tools/diagnose.py -o /tmp/test.txt "slot1=empty"
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ SYS_DMI = Path("/sys/class/dmi/id")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIAG_DIR = REPO_ROOT / "diagnostics"
 
-# Attribute, die nichts Brauchbares liefern oder Nebenwirkungen haben.
+# Attributes that are useless or have side effects when read.
 SKIP_ATTRS = {"uevent", "remove", "descriptors", "new_id", "remove_id",
               "bind", "unbind", "config", "rom", "resource"}
 
@@ -50,11 +51,11 @@ USB_CLASSES = {
 
 
 # --------------------------------------------------------------------------
-# Hilfsfunktionen
+# Helpers
 # --------------------------------------------------------------------------
 
 def read(path: Path, limit: int = 4096) -> str | None:
-    """sysfs-Attribut lesen; None, wenn nicht vorhanden/lesbar."""
+    """Reads a sysfs attribute; None if missing/unreadable."""
     try:
         with open(path, "rb") as f:
             data = f.read(limit)
@@ -83,7 +84,7 @@ def link_target(p: Path) -> str | None:
 
 
 def dump_attrs(d: Path, indent: str, out: list[str], skip: set[str] = frozenset()) -> None:
-    """Alle lesbaren regulären Dateien eines sysfs-Verzeichnisses ausgeben."""
+    """Prints all readable regular files of a sysfs directory."""
     try:
         entries = sorted(os.scandir(d), key=lambda e: natural_key(e.name))
     except OSError:
@@ -124,14 +125,14 @@ def subdirs(d: Path, pattern: str) -> list[Path]:
 
 
 # --------------------------------------------------------------------------
-# PCI / Controller-Klassifizierung
+# PCI / controller classification
 # --------------------------------------------------------------------------
 
 PCI_ADDR_RX = re.compile(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]")
 
 
 def pci_chain(sys_path: str) -> list[str]:
-    """Alle PCI-Adressen im aufgelösten Pfad, von der Wurzel nach unten."""
+    """All PCI addresses in the resolved path, from the root downwards."""
     return [part for part in sys_path.split("/") if PCI_ADDR_RX.fullmatch(part)]
 
 
@@ -151,7 +152,7 @@ _controller_cache: dict[str, str] = {}
 
 
 def classify_controller(addr: str) -> str:
-    """xHCI einordnen: USB4-Router-xHCI, xHCI hinter Tunnel (Dock) oder intern."""
+    """Classifies an xHCI: USB4 router xHCI, xHCI behind a tunnel (dock) or internal."""
     if addr in _controller_cache:
         return _controller_cache[addr]
 
@@ -159,10 +160,10 @@ def classify_controller(addr: str) -> str:
     info = pci_info(addr)
     parts = []
 
-    # Hinter einem USB4/TB-PCIe-Tunnel (Dock, eGPU …)?
+    # Behind a USB4/TB PCIe tunnel (dock, eGPU …)?
     tunneled = any(read(SYS_PCI / a / "removable") == "removable" for a in chain)
 
-    # USB4-Host-Router: NHI im selben PCI-Gerät (gleiche Domain:Bus:Device).
+    # USB4 host router: NHI in the same PCI device (same domain:bus:device).
     base = addr.rsplit(".", 1)[0]
     nhis = []
     for fn in range(8):
@@ -171,13 +172,13 @@ def classify_controller(addr: str) -> str:
             nhis.append(sib)
 
     if info["class"] != PCI_CLASS_XHCI:
-        parts.append(f"kein xHCI (class {info['class']})")
+        parts.append(f"not an xHCI (class {info['class']})")
     if tunneled:
-        parts.append("xHCI hinter USB4/TB-Tunnel (externes Gerät/Dock)")
+        parts.append("xHCI behind USB4/TB tunnel (external device/dock)")
     elif nhis:
-        parts.append(f"USB4/Thunderbolt-Router-xHCI (NHI {', '.join(nhis)})")
+        parts.append(f"USB4/Thunderbolt router xHCI (NHI {', '.join(nhis)})")
     else:
-        parts.append("xHCI (ohne USB4)")
+        parts.append("xHCI (no USB4)")
 
     result = "; ".join(parts)
     _controller_cache[addr] = result
@@ -185,13 +186,13 @@ def classify_controller(addr: str) -> str:
 
 
 def controller_of(sys_path: str) -> str | None:
-    """Letzte PCI-Adresse vor dem usbN-Rootbus = xHCI-Controller."""
+    """Last PCI address before the usbN root bus = the xHCI controller."""
     m = re.search(r"/([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7])/usb\d+(/|$)", sys_path)
     return m.group(1) if m else None
 
 
 # --------------------------------------------------------------------------
-# Abschnitte
+# Sections
 # --------------------------------------------------------------------------
 
 def section_header(marker: str, now: dt.datetime) -> list[str]:
@@ -205,10 +206,10 @@ def section_header(marker: str, now: dt.datetime) -> list[str]:
 
 
 def section_typec() -> list[str]:
-    out = ["", "## Type-C-Ports (/sys/class/typec)"]
+    out = ["", "## Type-C ports (/sys/class/typec)"]
     ports = subdirs(SYS_TYPEC, r"port\d+")
     if not ports:
-        out.append("(keine Type-C-Ports gefunden)")
+        out.append("(no Type-C ports found)")
         return out
 
     for port in ports:
@@ -223,7 +224,7 @@ def section_typec() -> list[str]:
             dump_attrs(loc, "", vals)
             out.append("  physical_location: " + " ".join(vals))
 
-        # Alternate Modes, die der Port selbst unterstützt (portN.M)
+        # alternate modes supported by the port itself (portN.M)
         for am in subdirs(SYS_TYPEC, rf"{name}\.\d+"):
             vals = []
             dump_attrs(am, "", vals, skip={"description"})
@@ -246,7 +247,7 @@ def section_typec() -> list[str]:
             if pd.exists():
                 out.append(f"    usb_power_delivery -> {realpath(pd)}")
         else:
-            out.append("  partner: (keiner)")
+            out.append("  partner: (none)")
 
         cable = SYS_TYPEC / f"{name}-cable"
         if cable.exists():
@@ -265,7 +266,7 @@ def section_thunderbolt(show_serial: bool) -> list[str]:
     try:
         devs = sorted(SYS_TB.iterdir(), key=lambda p: natural_key(p.name))
     except OSError:
-        out.append("(nicht vorhanden)")
+        out.append("(not present)")
         return out
     for dev in devs:
         out.append("")
@@ -282,7 +283,7 @@ def section_thunderbolt(show_serial: bool) -> list[str]:
 
 
 def section_controllers() -> list[str]:
-    out = ["", "## USB-Controller und Root-Hub-Ports"]
+    out = ["", "## USB controllers and root hub ports"]
     roots = sorted((p for p in SYS_USB.glob("usb*") if re.fullmatch(r"usb\d+", p.name)),
                    key=lambda p: natural_key(p.name))
     for root in roots:
@@ -296,8 +297,8 @@ def section_controllers() -> list[str]:
             info = pci_info(ctrl)
             out.append(f"  controller={ctrl} pci_id={info['id']} class={info['class']} "
                        f"driver={info['driver']}")
-            out.append(f"  typ={classify_controller(ctrl)}")
-            out.append(f"  pci_pfad={' > '.join(pci_chain(rp))}")
+            out.append(f"  type={classify_controller(ctrl)}")
+            out.append(f"  pci_path={' > '.join(pci_chain(rp))}")
         busnum = root.name[3:]
         for port in subdirs(root / f"{busnum}-0:1.0", rf"usb{busnum}-port\d+"):
             fields = []
@@ -323,11 +324,11 @@ def interface_summary(dev: Path) -> list[str]:
 
 
 def section_usb_devices(show_serial: bool) -> list[str]:
-    out = ["", "## USB-Geräte (/sys/bus/usb/devices)"]
+    out = ["", "## USB devices (/sys/bus/usb/devices)"]
     try:
         devs = [p for p in SYS_USB.iterdir() if ":" not in p.name]
     except OSError:
-        out.append("(nicht vorhanden)")
+        out.append("(not present)")
         return out
     devs.sort(key=lambda p: natural_key(p.name))
 
@@ -341,7 +342,7 @@ def section_usb_devices(show_serial: bool) -> list[str]:
         out.append("")
         out.append(f"[{dev.name}]{' (Root-Hub)' if is_root else ''} {vid}:{pid} "
                    f"{read(dev / 'manufacturer') or '-'} / {read(dev / 'product') or '-'}")
-        out.append(f"  pfad={rp}")
+        out.append(f"  path={rp}")
         out.append(f"  speed={read(dev / 'speed')}Mbit/s version={read(dev / 'version')} "
                    f"bus={read(dev / 'busnum')} dev={read(dev / 'devnum')} "
                    f"devpath={read(dev / 'devpath')} class={USB_CLASSES.get(cls, cls)} "
@@ -357,7 +358,7 @@ def section_usb_devices(show_serial: bool) -> list[str]:
             out.append("  interfaces: " + " ".join(intfs))
         if ctrl:
             out.append(f"  controller={ctrl} ({classify_controller(ctrl)})")
-        # Upstream-Port am Hub, an dem das Gerät hängt (z. B. 1-0:1.0/usb1-port4)
+        # upstream port on the hub the device hangs off (e.g. 1-0:1.0/usb1-port4)
         if not is_root:
             port_link = dev / "port"
             if port_link.exists():
@@ -371,22 +372,22 @@ def section_usb_devices(show_serial: bool) -> list[str]:
 
 def slugify(s: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9=._-]+", "_", s).strip("_")
-    return slug[:100] or "ohne-markierung"
+    return slug[:100] or "no-marker"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Schnappschuss von Type-C-Ports, USB4/TB und USB-Geräten.")
+        description="Snapshot of Type-C ports, USB4/TB and USB devices.")
     ap.add_argument("marker", nargs="*",
-                    help='freie Markierung, z. B. "slot1=hdmi slot2=leer slot3=usb-a slot4=leer"')
+                    help='free-form marker, e.g. "slot1=hdmi slot2=empty slot3=usb-a slot4=empty"')
     ap.add_argument("-s", "--save", action="store_true",
-                    help=f"zusätzlich unter {DIAG_DIR.relative_to(REPO_ROOT)}/ speichern")
+                    help=f"also save to {DIAG_DIR.relative_to(REPO_ROOT)}/")
     ap.add_argument("-o", "--output", type=Path,
-                    help="zusätzlich in diese Datei schreiben")
+                    help="also write to this file")
     ap.add_argument("--serial", action="store_true",
-                    help="Seriennummern und TB-unique_id mit ausgeben (Vorsicht beim Committen)")
+                    help="include serial numbers and TB unique_id (careful when committing)")
     ap.add_argument("-q", "--quiet", action="store_true",
-                    help="nichts auf stdout ausgeben (nur mit --save/--output sinnvoll)")
+                    help="print nothing to stdout (only useful with --save/--output)")
     args = ap.parse_args()
 
     marker = " ".join(args.marker).strip()
@@ -412,10 +413,10 @@ def main() -> int:
     for t in targets:
         t.parent.mkdir(parents=True, exist_ok=True)
         t.write_text(text, encoding="utf-8")
-        print(f"gespeichert: {t}", file=sys.stderr)
+        print(f"saved: {t}", file=sys.stderr)
 
     if args.quiet and not targets:
-        print("Hinweis: --quiet ohne --save/--output gibt nichts aus.", file=sys.stderr)
+        print("Note: --quiet without --save/--output prints nothing.", file=sys.stderr)
     return 0
 
 

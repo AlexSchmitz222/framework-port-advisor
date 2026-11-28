@@ -13,3 +13,12 @@ extension/schemas/gschemas.compiled
 *.swp
 *~
 .DS_Store
+
+# Compiled translations (built by tools/i18n.py compile / tools/build.sh)
+extension/locale/
+
+# Node (ESLint)
+node_modules/
+
+# Build output
+build/

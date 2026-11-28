@@ -1,10 +1,11 @@
 {
   "uuid": "framework-port-advisor@alexschmitz222.github.io",
   "name": "Framework Port Advisor",
-  "description": "Zeigt beim Framework Laptop, welche Erweiterungskarte in welchen Slot gehört – nach Frameworks Port-Matrix (Display, USB4, USB-A-Standby, Strombudget) –, warnt bei Problemen, misst den Standby-Verbrauch und schlägt eine bessere Belegung vor. Unterstützte Modelle: siehe README.",
+  "description": "Shows which expansion card belongs in which slot of your Framework Laptop, based on Framework's port matrix (display output, USB4, USB-A standby drain, current budget). Warns about problems, measures standby drain per slot arrangement and suggests a better arrangement.\n\nSupported models: see the README.",
   "shell-version": [
     "50"
   ],
-  "version-name": "0.3.0",
-  "settings-schema": "org.gnome.shell.extensions.framework-port-advisor"
+  "version-name": "0.4.0",
+  "settings-schema": "org.gnome.shell.extensions.framework-port-advisor",
+  "gettext-domain": "framework-port-advisor@alexschmitz222.github.io"
 }

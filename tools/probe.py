@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
-"""Interaktiver Slot-Test für framework-port-advisor.
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Guided slot test for framework-port-advisor.
 
-Ablauf: Alle Slots leer machen, einmal Enter – danach führt das Tool
-automatisch durch alle Schritte („Karte X in Slot N“ → „wieder raus“ → …).
-Einstecken und Herausziehen werden per Polling auf sysfs erkannt.
+Empty all slots, press Enter once – the tool then walks you through every step
+("card X into slot N" → "remove it" → …). Plugging and unplugging are detected by
+polling sysfs.
 
-Pro physischem Slot wird ermittelt:
-  - Type-C-Port (/sys/class/typec/portN),
-  - xHCI-Root-Ports (USB 2 + USB 3, z. B. usb5-port1 / usb6-port1),
-  - Controller (USB4-Router-xHCI oder reines xHCI),
-  - DisplayPort-Alt-Mode (mit HDMI-Karte),
+For every physical slot it determines:
+  - the Type-C port (/sys/class/typec/portN),
+  - the xHCI root ports (USB 2 + USB 3, e.g. usb5-port1 / usb6-port1),
+  - the controller (USB4 router xHCI or plain xHCI),
+  - DisplayPort alt mode (with the HDMI card),
   - angebotener Strom (Source-Capabilities, 1500 mA / 3000 mA).
 
-Ergebnis: Zusammenfassung + Modellprofil-Entwurf (modell-entwurf.json) unter
-diagnostics/probe-<zeitstempel>/. Bei einem bekannten Modell (extension/models/,
-~/.config/framework-port-advisor/models/) kommen Slot-Namen und -Nummern aus dessen
-Profil; bei einem neuen Modell sind die Matrix-Felder (display, usb, usbAHighPower)
-mit null vorbelegt und müssen aus Frameworks Knowledge Base ergänzt werden.
+Result: summary + model profile draft (model-draft.json) in
+diagnostics/probe-<timestamp>/. For a known model (extension/models/,
+~/.config/framework-port-advisor/models/) slot names and numbers come from its
+profile; for a new model the matrix fields (display, usb, usbAHighPower) are null
+and have to be filled in from Framework's knowledge base.
 
-Nur Standardbibliothek, kein Root.
+Standard library only, no root.
 
-    ./tools/probe.py                       # Karten im Menü wählen
-    ./tools/probe.py ethernet hdmi usb-a   # direkt mit diesen Karten
-    ./tools/probe.py --slots 2,4 sd        # nur bestimmte Slots
-    ./tools/probe.py --slots 1,2,3,4,5,6   # neues Modell mit 6 Slots
+    ./tools/probe.py                       # choose cards from a menu
+    ./tools/probe.py ethernet hdmi usb-a   # use these cards
+    ./tools/probe.py --slots 2,4 sd        # only some slots
+    ./tools/probe.py --slots 1,2,3,4,5,6   # new model with 6 slots
 """
 
 from __future__ import annotations
@@ -41,14 +42,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diagnose as dg  # noqa: E402
 
-# Slot-Nummer → Bezeichnung; wird in main() aus dem passenden Modellprofil gefüllt.
+# Slot number → label; filled from the matching model profile in main().
 SLOTS: dict[int, str] = {}
 MODEL_DIRS = [dg.REPO_ROOT / "extension" / "models",
               Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "framework-port-advisor" / "models"]
 
 
 def find_model(product: str | None) -> dict | None:
-    """Modellprofil zum DMI-Produktnamen (eigene Profile überschreiben mitgelieferte)."""
+    """Model profile for a DMI product name (user profiles override bundled ones)."""
     found = None
     for d in MODEL_DIRS:
         for f in sorted(d.glob("*.json")) if d.is_dir() else []:
@@ -61,26 +62,26 @@ def find_model(product: str | None) -> dict | None:
     return found
 
 CARDS = {
-    "ethernet": ("Ethernet-Karte", "USB 3 – zeigt den SuperSpeed-Port"),
-    "hdmi":     ("HDMI-Karte", "zeigt DisplayPort-Alt-Mode (nur USB 2)"),
-    "sd":       ("SD-Karte", "USB 3 – nur mit eingesteckter SD-Karte/Adapter sichtbar"),
-    "usb-a":    ("USB-A-Karte", "ohne Stick: zeigt, ob die Karte allein VBUS belegt"),
-    "usb-c":    ("USB-C-Karte", "nur mit angeschlossenem Gerät (Karte ist passiv)"),
-    "netzteil": ("USB-C-Netzteil", "Stromtest: lädt der Laptop über diesen Slot? (direkt oder über USB-C-Karte)"),
-    "pd-geraet": ("USB-C-Gerät zum Laden", "Stromtest: z. B. Handy – wie viel mA bietet der Slot an?"),
+    "ethernet":  ("Ethernet card", "USB 3 – shows the SuperSpeed port"),
+    "hdmi":      ("HDMI card", "shows DisplayPort alt mode (USB 2 only)"),
+    "sd":        ("SD card", "USB 3 – only visible with a memory card/adapter inserted"),
+    "usb-a":     ("USB-A card", "without a stick: shows whether the card alone enables VBUS"),
+    "usb-c":     ("USB-C card", "only with an attached device (the card is passive)"),
+    "charger":   ("USB-C charger", "power test: does the laptop charge through this slot? (directly or via USB-C card)"),
+    "pd-device": ("USB-C device to charge", "power test: e.g. a phone – how many mA does the slot offer?"),
 }
-POWER_CARDS = {"netzteil", "pd-geraet"}
+POWER_CARDS = {"charger", "pd-device"}
 DEFAULT_CARDS = ["ethernet", "hdmi", "sd", "usb-a"]
 
 DP_SVID = "ff01"
 POLL = 0.25         # s zwischen zwei Abfragen
-SETTLE = 1.2        # s ohne weitere Änderung, bevor „eingesteckt“ als stabil gilt
-MIN_AFTER_DETECT = 3.5  # s nach der ersten Erkennung mindestens warten (HDMI: USB-Gerät kommt spät
-                        # und verschwindet nach ~2 s wieder, PD-Aushandlung braucht ebenfalls Zeit)
-TIMEOUT = 120.0     # s ohne Erkennung → Schritt überspringen
+SETTLE = 1.2        # s without further change before "plugged in" counts as stable
+MIN_AFTER_DETECT = 3.5  # s to wait at least after the first detection (HDMI: the USB device appears
+                        # late and vanishes after ~2 s again; PD negotiation also takes time)
+TIMEOUT = 120.0     # s without detection → skip the step
 
 # --------------------------------------------------------------------------
-# Ausgabe
+# Output
 # --------------------------------------------------------------------------
 
 TTY = sys.stdout.isatty()
@@ -109,7 +110,7 @@ def clear_status() -> None:
 
 
 # --------------------------------------------------------------------------
-# Strukturierter Schnappschuss
+# Structured snapshot
 # --------------------------------------------------------------------------
 
 def _altmodes(d: Path, prefix: str) -> list[dict]:
@@ -121,7 +122,7 @@ def _altmodes(d: Path, prefix: str) -> list[dict]:
 
 
 def _pd_currents(pd: Path, caps: str, attr: str) -> list[int]:
-    """mA-Werte aus usb_power_delivery/<caps>/*/<attr> (z. B. '3000mA')."""
+    """mA values of usb_power_delivery/<caps>/*/<attr> (e.g. '3000mA')."""
     res = []
     try:
         entries = list((pd / caps).iterdir())
@@ -135,7 +136,7 @@ def _pd_currents(pd: Path, caps: str, attr: str) -> list[int]:
 
 
 def root_port_of(name: str) -> str | None:
-    """'5-1.3' -> 'usb5-port1' (Root-Port, an dem der Baum hängt)."""
+    """'5-1.3' -> 'usb5-port1' (root port the device tree hangs off)."""
     m = re.fullmatch(r"(\d+)-(\d+)(?:\..*)?", name)
     return f"usb{m.group(1)}-port{m.group(2)}" if m else None
 
@@ -207,7 +208,7 @@ def snapshot() -> dict:
 
 
 def diff(before: dict, after: dict) -> dict:
-    """Was ist in `after` neu, weg oder anders als in `before`?"""
+    """What is new, gone or different in `after` compared to `before`?"""
     d = {"typec_new_partner": [], "typec_lost_partner": [], "typec_changed": [],
          "usb_new": {}, "usb_gone": [], "tb_changed": {}, "psy_online": []}
     for name, a in after["typec"].items():
@@ -250,7 +251,7 @@ def full_report(marker: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Warten / Eingabe
+# Waiting / input
 # --------------------------------------------------------------------------
 
 class Quit(Exception):
@@ -261,9 +262,9 @@ _inbuf = b""
 
 
 def stdin_line(timeout: float | None) -> str | None:
-    """Eine Zeile von stdin, falls innerhalb von `timeout` s verfügbar (None = blockierend).
+    """One line from stdin if available within `timeout` s (None = blocking).
 
-    Liest ungepuffert per os.read, damit select() und Zeilenpuffer nicht auseinanderlaufen.
+    Reads unbuffered via os.read so select() and Python's line buffer cannot disagree.
     """
     global _inbuf
     fd = sys.stdin.fileno()
@@ -287,16 +288,16 @@ def prompt(msg: str) -> str:
 
 
 def wait_insert(base: dict, label: str) -> tuple[str, dict, dict]:
-    """Warten, bis gegenüber `base` etwas dazukommt und SETTLE s stabil ist.
+    """Waits until something is added compared to `base` and stays stable for SETTLE s.
 
-    Verschwindet stattdessen etwas (jemand zieht eine andere Karte), wird die
-    Referenz still nachgeführt. Rückgabe: (status, snapshot, neue base).
+    If something disappears instead (another card is pulled), the reference is
+    updated silently. Returns (status, snapshot, new base).
     """
     start = time.monotonic()
     last = base
     changed_at = start
     detected_at = None
-    seen_usb: dict = {}          # auch kurzlebige Geräte (HDMI-Billboard) festhalten
+    seen_usb: dict = {}          # keep short-lived devices too (HDMI billboard)
     spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" if TTY else "|/-\\"
     i = 0
     while True:
@@ -312,7 +313,7 @@ def wait_insert(base: dict, label: str) -> tuple[str, dict, dict]:
             last, changed_at = cur, now
         d = diff(base, cur)
         if something_removed(d) and not something_added(d):
-            base = cur                                    # Referenz nachführen
+            base = cur                                    # follow the reference
             detected_at, seen_usb = None, {}
         if something_added(d):
             detected_at = detected_at or now
@@ -324,14 +325,14 @@ def wait_insert(base: dict, label: str) -> tuple[str, dict, dict]:
         if now - start > TIMEOUT:
             clear_status()
             return "timeout", cur, base
-        state = "erkannt, warte bis stabil" if something_added(d) else "warte"
+        state = "detected, waiting until stable" if something_added(d) else "waiting"
         status_line(dim(f"   {spin[i % len(spin)]} {label}: {state} … {int(now - start)}s"
-                        "   [s+Enter überspringen, q+Enter beenden]"))
+                        "   [s+Enter skip, q+Enter quit]"))
         i += 1
 
 
 def wait_remove(base: dict, label: str) -> str:
-    """Warten, bis gegenüber `base` nichts mehr zusätzlich steckt."""
+    """Waits until nothing beyond `base` is plugged in any more."""
     start = time.monotonic()
     spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" if TTY else "|/-\\"
     i = 0
@@ -354,19 +355,19 @@ def wait_remove(base: dict, label: str) -> str:
 
 
 def wait_all_empty(slots: list[int]) -> dict:
-    """Einmal Enter; danach prüfen, ob noch Type-C-Partner stecken."""
-    print(bold(f"Zieh jetzt alle Karten aus den Slots {', '.join(map(str, slots))} "
-               f"(auch das Netzteil – der Laptop läuft kurz auf Akku)."))
-    if prompt(dim("Enter, wenn alles leer ist … ")).startswith("q"):
+    """Enter once, then check whether Type-C partners are still present."""
+    print(bold(f"Remove all cards from slots {', '.join(map(str, slots))} "
+               f"(the charger too – the laptop runs on battery for a moment)."))
+    if prompt(dim("Press Enter when everything is empty … ")).startswith("q"):
         raise Quit
     while True:
         snap = snapshot()
         occupied = [p for p, t in snap["typec"].items() if t["partner"]]
         if not occupied:
-            print(green("✔ Alle Type-C-Ports leer."))
+            print(green("✔ All Type-C ports empty."))
             return snap
-        print(yellow(f"! Noch belegt: {', '.join(occupied)} – Karte(n) ziehen."))
-        print(dim("  Enter = trotzdem starten (diese Ports gelten dann als Ausgangszustand)"))
+        print(yellow(f"! Still occupied: {', '.join(occupied)} – remove the card(s)."))
+        print(dim("  Enter = start anyway (these ports then count as the baseline)"))
         while True:
             line = stdin_line(POLL)
             if line is not None:
@@ -378,11 +379,11 @@ def wait_all_empty(slots: list[int]) -> dict:
 
 
 # --------------------------------------------------------------------------
-# Auswertung
+# Evaluation
 # --------------------------------------------------------------------------
 
 def describe(d: dict, snap: dict) -> dict:
-    """Aus einem Diff die für den Slot relevanten Fakten ableiten."""
+    """Derives the facts relevant for the slot from a diff."""
     typec_ports = d["typec_new_partner"] or d["typec_changed"] or d["psy_online"]
     usb_new = {**snap.get("_seen_usb", {}), **d["usb_new"]}
     transient = sorted(set(usb_new) - set(d["usb_new"]))
@@ -390,7 +391,7 @@ def describe(d: dict, snap: dict) -> dict:
     max_speed = 0
     for name, dev in sorted(usb_new.items(), key=lambda kv: dg.natural_key(kv[0])):
         devices.append(f"{name} {dev['id']} {dev['product'] or '?'} ({dev['speed']} Mbit/s)"
-                       + (" [nur kurz sichtbar]" if name in transient else ""))
+                       + (" [only briefly visible]" if name in transient else ""))
         if dev["root_port"]:
             root_ports.add(dev["root_port"])
         if dev["controller"]:
@@ -399,7 +400,7 @@ def describe(d: dict, snap: dict) -> dict:
             max_speed = max(max_speed, int(float(dev["speed"] or 0)))
         except ValueError:
             pass
-    for rp in list(root_ports):           # Peer ergänzen: usb5-port1 → + usb6-port1
+    for rp in list(root_ports):           # add the peer: usb5-port1 → + usb6-port1
         peer = peer_of(rp)
         if peer:
             root_ports.add(peer)
@@ -431,13 +432,13 @@ def dp_altmode(snap: dict, ports: list[str]) -> bool | None:
 def ctrl_short(typ: str | None) -> str:
     if not typ:
         return "?"
-    if "Tunnel" in typ:
+    if "tunnel" in typ:
         return "Tunnel"
-    return "USB4" if "USB4/Thunderbolt-Router" in typ else "xHCI"
+    return "USB4" if "router" in typ else "xHCI"
 
 
 def print_result(card: str, info: dict, dp: bool | None, verbose: bool) -> None:
-    tp = ", ".join(info["typec_ports"]) or red("kein Type-C-Port")
+    tp = ", ".join(info["typec_ports"]) or red("no Type-C port")
     parts = [bold(tp)]
     if info["usb_root_ports"]:
         parts.append("/".join(info["usb_root_ports"]))
@@ -456,10 +457,10 @@ def print_result(card: str, info: dict, dp: bool | None, verbose: bool) -> None:
                     v, a = int(ch.get("voltage_now") or 0) / 1e6, int(ch.get("current_max") or 0) / 1e6
                 except ValueError:
                     v = a = 0
-                parts.append(green(f"Laptop lädt: {v:.0f} V / {a:.1f} A ({v * a:.0f} W)") if v
-                             else yellow("Laptop ist Senke, aber kein Ladevertrag sichtbar"))
+                parts.append(green(f"laptop charging: {v:.0f} V / {a:.1f} A ({v * a:.0f} W)") if v
+                             else yellow("laptop is sink, but no charging contract visible"))
             elif pw["partner_sink_ma"]:
-                parts.append(f"Gerät möchte {pw['partner_sink_ma']} mA")
+                parts.append(f"device wants {pw['partner_sink_ma']} mA")
     print(f"   {green('✔')} " + " · ".join(parts))
     if verbose:
         for dev in info["devices"]:
@@ -467,16 +468,16 @@ def print_result(card: str, info: dict, dp: bool | None, verbose: bool) -> None:
         for p, pw in info["power"].items():
             print(dim(f"     {p}: {pw}"))
     if len(info["typec_ports"]) > 1:
-        print(yellow("     ! Mehrere Type-C-Ports geändert – wurde noch etwas umgesteckt?"))
+        print(yellow("     ! Several Type-C ports changed – was something else replugged?"))
     if not info["devices"] and card in ("usb-c", "sd", "ethernet"):
-        print(yellow("     ! Kein USB-Gerät erschienen."))
+        print(yellow("     ! No USB device appeared."))
     if not info["devices"] and card == "usb-a" and info["typec_ports"]:
-        print(dim("     USB-A-Karte belegt den Type-C-Port auch ohne Gerät (VBUS an)."))
+        print(dim("     The USB-A card occupies the Type-C port even without a device (VBUS on)."))
 
 
 def build_model_draft(results: list[dict], base: dict | None, product: str | None,
                       outdir: Path) -> tuple[dict, list[str]]:
-    """Messergebnisse zu einem Modellprofil-Entwurf (Format von extension/models/*.json)."""
+    """Turns measurements into a model profile draft (format of extension/models/*.json)."""
     warnings = []
     slots: dict[int, dict] = {}
     for r in results:
@@ -495,19 +496,19 @@ def build_model_draft(results: list[dict], base: dict | None, product: str | Non
     for slot in sorted(slots):
         s = slots[slot]
         if len(s["typec_ports"]) != 1:
-            warnings.append(f"Slot {slot}: Type-C-Port nicht eindeutig: {sorted(s['typec_ports']) or 'keiner'}")
+            warnings.append(f"slot {slot}: Type-C port ambiguous: {sorted(s['typec_ports']) or 'none'}")
         if len(s["controllers"]) > 1:
-            warnings.append(f"Slot {slot}: mehrere Controller gesehen: {sorted(s['controllers'])}")
+            warnings.append(f"slot {slot}: several controllers seen: {sorted(s['controllers'])}")
         for p in s["typec_ports"]:
             if p in typec_map and typec_map[p] != slot:
-                warnings.append(f"{p} wurde Slot {typec_map[p]} und Slot {slot} zugeordnet")
+                warnings.append(f"{p} was mapped to slot {typec_map[p]} and slot {slot}")
             typec_map[p] = slot
 
     draft = json.loads(json.dumps(base)) if base else {
         "id": "TODO-modell-id",
         "name": f"Framework {product}" if product else "TODO",
         "match": [product] if product else ["TODO"],
-        "source": {"title": "TODO: Frameworks KB-Artikel „Erweiterungskartenfunktionalität“", "url": "TODO", "date": "TODO"},
+        "source": {"title": "TODO: Framework KB article \"Expansion Card Functionality\"", "url": "TODO", "date": "TODO"},
         "sides": {"left": "TODO", "right": "TODO"},
         "current": {"defaultMa": 1500, "highMa": 3000, "highPowerPorts": 1},
         "chargerMinW": 45,
@@ -522,28 +523,28 @@ def build_model_draft(results: list[dict], base: dict | None, product: str | Non
         })
         entry["typecPort"] = next(iter(s["typec_ports"])) if len(s["typec_ports"]) == 1 else None
         entry["usbRootPorts"] = sorted(s["usb_root_ports"], key=dg.natural_key)
-        # Hinweise aus der Messung (nicht Teil des Profils, nur zum Ausfüllen der Matrix)
-        draft.setdefault("_messung", {})[str(slot)] = {
+        # Hints from the measurement (not part of the profile, only to help filling in the matrix)
+        draft.setdefault("_measurement", {})[str(slot)] = {
             "controller": ctrl_short(next(iter(s["controllers"].values()), None)),
             "maxMbit": s["max_speed_mbit"] or None,
             "displayAltMode": s["displayport"],
-            "karten": s["cards"],
+            "cards": s["cards"],
         }
     return draft, warnings
 
 
 # --------------------------------------------------------------------------
-# Ablauf
+# Flow
 # --------------------------------------------------------------------------
 
 def choose_cards() -> list[str]:
-    print(bold("Welche Karten testen? (Reihenfolge = Reihenfolge der Runden)"))
+    print(bold("Which cards do you want to test? (order = order of the rounds)"))
     keys = list(CARDS)
     for i, k in enumerate(keys, 1):
         name, note = CARDS[k]
         print(f"  {i}) {name:<15} {dim(note)}")
     default = ",".join(str(keys.index(k) + 1) for k in DEFAULT_CARDS)
-    raw = prompt(f"Nummern, kommagetrennt [{default}]: ") or default
+    raw = prompt(f"Numbers, comma-separated [{default}]: ") or default
     chosen = []
     for tok in re.split(r"[,\s]+", raw):
         if tok.isdigit() and 1 <= int(tok) <= len(keys):
@@ -561,21 +562,21 @@ def run(cards: list[str], slots: list[int], outdir: Path, verbose: bool) -> int:
 
     try:
         base = wait_all_empty(slots)
-        (outdir / "00_leer.txt").write_text(full_report("alle slots leer"))
-        print(dim(f"{total} Schritte. Einstecken/Herausziehen wird automatisch erkannt.\n"))
+        (outdir / "00_empty.txt").write_text(full_report("all slots empty"))
+        print(dim(f"{total} steps. Plugging and unplugging are detected automatically.\n"))
 
         for card in cards:
             cname = CARDS[card][0]
             print(bold(f"── {cname} ──"))
             if card == "usb-c":
-                print(yellow("   An die USB-C-Karte muss ein Gerät angeschlossen sein."))
+                print(yellow("   A device must be attached to the USB-C card."))
             for slot in slots:
                 step += 1
                 where = f"Slot {slot} ({SLOTS[slot]})"
-                print(f"[{step}/{total}] {cyan('→')} {bold(cname)} in {bold(where)} stecken")
-                status, snap, base = wait_insert(base, "Einstecken")
+                print(f"[{step}/{total}] {cyan('→')} plug the {bold(cname)} into {bold(where)}")
+                status, snap, base = wait_insert(base, "plugging in")
                 if status != "ok":
-                    msg = "übersprungen" if status == "skip" else "nichts erkannt (Timeout)"
+                    msg = "skipped" if status == "skip" else "nothing detected (timeout)"
                     print(yellow(f"   – {msg}"))
                     log.append(f"{card} slot{slot}: {msg}")
                     continue
@@ -591,34 +592,34 @@ def run(cards: list[str], slots: list[int], outdir: Path, verbose: bool) -> int:
                            f"ctrl={list(info['controllers'])} ids={info['usb_ids']} power={info['power']}"
                            f"{' dp=' + str(dp) if card == 'hdmi' else ''}")
 
-                print(f"        {cyan('←')} wieder rausziehen")
-                if wait_remove(base, "Herausziehen") == "timeout":
-                    print(yellow("   Herausziehen nicht erkannt – weiter."))
+                print(f"        {cyan('←')} remove it again")
+                if wait_remove(base, "removing") == "timeout":
+                    print(yellow("   Removal not detected – continuing."))
             print()
     except (Quit, KeyboardInterrupt, EOFError):
         clear_status()
-        print("\n" + yellow("Abgebrochen – speichere bisherige Ergebnisse."))
+        print("\n" + yellow("Aborted – saving the results so far."))
 
     return finish(results, log, outdir, slots, cards)
 
 
 def finish(results: list[dict], log: list[str], outdir: Path,
            slots: list[int] | None = None, cards: list[str] | None = None) -> int:
-    print(bold("=== Zusammenfassung ==="))
+    print(bold("=== Summary ==="))
     if not results:
-        print("Keine Ergebnisse.")
+        print("No results.")
         (outdir / "log.txt").write_text("\n".join(log) + "\n")
         return 1
     draft, warnings = build_model_draft(results, MODEL, PRODUCT, outdir)
     for s in slots or []:
         if not any(r["slot"] == s for r in results):
-            warnings.append(f"Slot {s} ({SLOTS.get(s, '?')}): mit keiner Karte etwas erkannt – Slot prüfen!")
+            warnings.append(f"slot {s} ({SLOTS.get(s, '?')}): nothing detected with any card – check the slot!")
     for c in cards or []:
         if not any(r["card"] == c for r in results):
-            warnings.append(f"{CARDS[c][0]}: in keinem Slot erkannt – Karte prüfen!")
+            warnings.append(f"{CARDS[c][0]}: not detected in any slot – check the card!")
 
     print(f"{'Slot':<17}{'Type-C':<8}{'USB-Ports':<25}{'Ctrl':<7}{'max Mbit/s':<11}{'DP':<5}")
-    for slot, m in draft["_messung"].items():
+    for slot, m in draft["_measurement"].items():
         s = draft["slots"][slot]
         dp = {True: "ja", False: "nein", None: "?"}[m["displayAltMode"]]
         print(f"{slot + ' ' + s['label']:<17}{s['typecPort'] or '?':<8}"
@@ -627,16 +628,16 @@ def finish(results: list[dict], log: list[str], outdir: Path,
     for w in warnings:
         print(yellow(f"! {w}"))
 
-    (outdir / "modell-entwurf.json").write_text(json.dumps(draft, indent=2, ensure_ascii=False) + "\n")
+    (outdir / "model-draft.json").write_text(json.dumps(draft, indent=2, ensure_ascii=False) + "\n")
     (outdir / "ergebnisse.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     (outdir / "log.txt").write_text("\n".join(log + [""] + [f"WARNUNG: {w}" for w in warnings]) + "\n")
     rel = outdir.relative_to(dg.REPO_ROOT) if outdir.is_relative_to(dg.REPO_ROOT) else outdir
-    print(f"\nGespeichert in {rel}/")
+    print(f"\nSaved in {rel}/")
     if MODEL:
-        print(dim(f"Profil „{MODEL['name']}“ als Grundlage – modell-entwurf.json enthält die gemessenen Ports."))
+        print(dim(f"Based on the profile \"{MODEL['name']}\" – model-draft.json contains the measured ports."))
     else:
-        print(yellow("Neues Modell: In modell-entwurf.json die TODO-/null-Felder aus Frameworks Knowledge Base "
-                     "ergänzen, „_messung“ entfernen und nach ~/.config/framework-port-advisor/models/ kopieren."))
+        print(yellow("New model: fill in the TODO/null fields of model-draft.json from Framework's knowledge base, "
+                     "remove \"_measurement\" and copy it to ~/.config/framework-port-advisor/models/."))
     return 0 if not warnings else 2
 
 
@@ -651,18 +652,18 @@ def main() -> int:
     if MODEL:
         SLOTS.update({int(k): v["label"] for k, v in MODEL["slots"].items()})
     default_slots = ",".join(str(k) for k in sorted(SLOTS)) or "1,2,3,4"
-    ap = argparse.ArgumentParser(description="Interaktiver Slot-Test: führt automatisch durchs Umstecken.")
+    ap = argparse.ArgumentParser(description="Guided slot test: walks you through plugging cards into every slot.")
     ap.add_argument("cards", nargs="*", help=f"Testkarten in Reihenfolge: {', '.join(CARDS)}")
     ap.add_argument("--slots", default=default_slots,
-                    help=f"zu testende Slots (Standard: {default_slots}; bei neuen Modellen z. B. 1,2,3,4,5,6)")
+                    help=f"slots to test (default: {default_slots}; for new models e.g. 1,2,3,4,5,6)")
     ap.add_argument("--settle", type=float, default=SETTLE,
-                    help=f"Sekunden Ruhe nach dem Einstecken (Standard: {SETTLE})")
-    ap.add_argument("-v", "--verbose", action="store_true", help="Geräte und Stromdaten je Schritt zeigen")
+                    help=f"seconds without change after plugging in (default: {SETTLE})")
+    ap.add_argument("-v", "--verbose", action="store_true", help="show devices and power data for every step")
     args = ap.parse_args()
 
     bad = [x for x in args.cards if x not in CARDS]
     if bad:
-        ap.error(f"unbekannte Karte(n): {', '.join(bad)} – erlaubt: {', '.join(CARDS)}")
+        ap.error(f"unknown card(s): {', '.join(bad)} – allowed: {', '.join(CARDS)}")
     try:
         slots = [int(s) for s in args.slots.split(",") if s.strip()]
         if not slots or any(not 1 <= s <= 12 for s in slots) or (MODEL and any(s not in SLOTS for s in slots)):
@@ -673,8 +674,8 @@ def main() -> int:
     for s in slots:
         SLOTS.setdefault(s, f"Slot {s}")
 
-    print(bold("framework-port-advisor – interaktiver Slot-Test"))
-    print(dim(f"  Modell: {MODEL['name'] if MODEL else f'{PRODUCT or "unbekannt"} (noch kein Profil)'}"))
+    print(bold("framework-port-advisor – guided slot test"))
+    print(dim(f"  Model: {MODEL['name'] if MODEL else f'{PRODUCT or "unknown"} (no profile yet)'}"))
     print(dim("  " + " · ".join(f"{n} = {label}" for n, label in SLOTS.items())) + "\n")
     try:
         cards = args.cards or choose_cards()
