@@ -94,7 +94,7 @@ export class ContentRenderer {
         const box = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-findings'});
         for (const f of listed)
             box.add_child(this._row(STATUS_ICON[f.severity], `fpa-${f.severity}`, f.short ?? f.message, recommend ? f.hint : null));
-        if (recommend && layout.improves && layout.moves.length > 0)
+        if (recommend && this._settings.get_boolean('swap-suggestion') && layout.improves && layout.moves.length > 0)
             box.add_child(this._row('view-refresh-symbolic', 'fpa-move', describeMoves(layout.moves), null));
         if (findings.length === 0)
             box.add_child(this._row(STATUS_ICON.ok, 'fpa-ok', 'Alles optimal gesteckt', null));

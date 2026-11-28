@@ -59,12 +59,16 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
         settings.bind('panel-ports', style, 'sensitive', Gio.SettingsBindFlags.GET);
         look.add(style);
         look.add(this._switch(settings, 'quick-settings', 'Kachel in den Schnelleinstellungen',
-            'Zusätzlich eine Kachel „Ports“ neben WLAN und Bluetooth'));
+            'Zusätzlich eine Kachel „Ports“ neben WLAN und Bluetooth – hervorgehoben bei Problemen'));
         page.add(look);
 
         const hints = new Adw.PreferencesGroup({title: 'Hinweise'});
         hints.add(this._switch(settings, 'recommendations', 'Empfehlungen',
-            'Besseren Slot und Umstecken vorschlagen'));
+            'Besseren Slot vorschlagen, z. B. „→ Slot 1 · 3 · 4“'));
+        const swap = this._switch(settings, 'swap-suggestion', 'Umstecken vorschlagen',
+            'Optimale Belegung als Ganzes, z. B. „Tauschen: Slot 2 ↔ 1“');
+        settings.bind('recommendations', swap, 'sensitive', Gio.SettingsBindFlags.GET);
+        hints.add(swap);
         hints.add(this._switch(settings, 'notifications', 'Benachrichtigungen',
             'Melden, wenn beim Einstecken ein neues Problem entsteht'));
         page.add(hints);

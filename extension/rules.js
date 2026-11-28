@@ -69,9 +69,9 @@ function slotsWhere(pred) {
     return SLOT_IDS.filter(s => pred(SLOTS[s]));
 }
 
-/** Kurzform für Einzeiler: [1, 3, 4] → '1/3/4' */
-export function slashSlots(list) {
-    return [...list].sort((a, b) => a - b).join('/');
+/** Kurzform für Einzeiler: [1, 3, 4] → '1 · 3 · 4' */
+export function joinSlots(list) {
+    return [...list].sort((a, b) => a - b).join(' · ');
 }
 
 function fmtSlots(list) {
@@ -109,7 +109,7 @@ export const RULES = [
                 out.push({
                     id: this.id, severity: SEVERITY.ERROR, slot: s,
                     short: `${CARDS[slot.card]?.needsDisplay ? CARDS[slot.card].label : 'Monitor'} in Slot ${s}: kein Bild`,
-                    hint: `Slot ${slashSlots(targets)}`,
+                    hint: `Slot ${joinSlots(targets)}`,
                     message: `${what} in Slot ${s} (${SLOTS[s].label}) bekommt kein Bild – dieser Slot hat keine Display-Ausgabe.`,
                     suggestion: `In Slot ${fmtSlots(targets)} stecken.`,
                     suggestSlots: targets,
@@ -131,7 +131,7 @@ export const RULES = [
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
                     short: `USB4 in Slot ${s}: nur USB 3.2`,
-                    hint: `Slot ${slashSlots(targets)}`,
+                    hint: `Slot ${joinSlots(targets)}`,
                     message: `USB4-/Thunderbolt-Gerät in Slot ${s} (${SLOTS[s].label}) läuft nur mit USB 3.2.`,
                     suggestion: `Für volle USB4-Geschwindigkeit in Slot ${fmtSlots(targets)} stecken.`,
                     suggestSlots: targets,
@@ -153,7 +153,7 @@ export const RULES = [
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
                     short: `USB-A in Slot ${s}: mehr Standby-Verbrauch`,
-                    hint: `Slot ${slashSlots(targets)}`,
+                    hint: `Slot ${joinSlots(targets)}`,
                     message: `USB-A-Karte in Slot ${s} (${SLOTS[s].label}): Die Retimer verbrauchen hier mehr Strom – das verkürzt die Standby-Zeit.`,
                     suggestion: `Besser in Slot ${fmtSlots(targets)} stecken.`,
                     suggestSlots: targets,
@@ -177,7 +177,7 @@ export const RULES = [
                 const list = wantsHigh.map(({s}) => s);
                 out.push({
                     id: this.id, severity: SEVERITY.WARNING, slot: null, slots: list,
-                    short: `Slot ${slashSlots(list)} wollen 3 A – nur einer bekommt sie`,
+                    short: `Slot ${joinSlots(list)} wollen 3 A – nur einer bekommt sie`,
                     hint: holder ? `hat: Slot ${holder.s}` : null,
                     message: `Geräte in Slot ${fmtSlots(list)} wollen mehr als 1,5 A – aber nur ein Port bekommt 3 A ` +
                              `(wer zuerst verhandelt). ${holder ? `Aktuell hat Slot ${holder.s} die 3 A.` : ''}`.trim(),

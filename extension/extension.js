@@ -55,6 +55,7 @@ class FpaIndicator extends PanelMenu.Button {
             'changed::panel-style', () => this._render(),
             'changed::popup-layout', () => this._render(),
             'changed::recommendations', () => this._render(),
+            'changed::swap-suggestion', () => this._render(),
             this);
     }
 
@@ -96,15 +97,15 @@ class FpaQuickToggle extends QuickMenuToggle {
             title: 'Ports',
             subtitle: '',
             gicon: ext.gicon('fpa-laptop'),
-            toggleMode: true,
+            toggleMode: false,
         });
         this._ext = ext;
         this._settings = ext.getSettings();
         this._renderer = new ContentRenderer(ext, this._settings);
         this._result = null;
 
-        // An/aus = Hinweise (Benachrichtigungen) an/aus
-        this._settings.bind('notifications', this, 'checked', Gio.SettingsBindFlags.DEFAULT);
+        // Hervorgehoben („an“), solange es ein Problem gibt; ein Klick öffnet das Menü.
+        this.connect('clicked', () => this.menu.open());
 
         this.menu.setHeader(ext.gicon('fpa-laptop'), 'Erweiterungskarten', '');
         this._content = new PopupMenu.PopupMenuSection();
@@ -113,6 +114,7 @@ class FpaQuickToggle extends QuickMenuToggle {
         this._settings.connectObject(
             'changed::popup-layout', () => this._render(),
             'changed::recommendations', () => this._render(),
+            'changed::swap-suggestion', () => this._render(),
             this);
     }
 
@@ -126,6 +128,7 @@ class FpaQuickToggle extends QuickMenuToggle {
             return;
         const text = summary(this._result.findings);
         this.subtitle = text;
+        this.checked = this._result.findings.some(f => f.severity !== SEVERITY.INFO);
         this.menu.setHeader(this._ext.gicon('fpa-laptop'), 'Erweiterungskarten', text);
         this._renderer.fill(this._content, this._result, {
             onSettings: () => {
@@ -390,13 +393,13 @@ export default class FrameworkPortAdvisor extends Extension {
         // Neue Probleme eines Durchlaufs zu einer einzigen Benachrichtigung bündeln (schwerstes zuerst).
         const [first] = fresh;
         const recommend = this._settings.get_boolean('recommendations');
-        const body = [recommend && first.hint ? `Besser: ${first.hint}` : null, fresh.length > 1 ? `+${fresh.length - 1} weiteres` : null]
-            .filter(Boolean).join(' · ');
+        const body = recommend && first.hint ? `Besser: ${first.hint}` : null;
+        const more = fresh.length > 1 ? ` (+${fresh.length - 1} weitere${fresh.length > 2 ? '' : 's'})` : '';
         const source = this._getSource();
         source.addNotification(new MessageTray.Notification({
             source,
-            title: first.short ?? first.message,
-            body: body || null,
+            title: `${first.short ?? first.message}${more}`,
+            body,
             // Symbol der betroffenen Karte; ohne Slot (Strombudget) das Laptop-Icon
             gicon: this.gicon(first.slot ? slots[first.slot].icon : 'fpa-laptop'),
             isTransient: true,

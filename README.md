@@ -115,8 +115,10 @@ Einstellungen (alternativ `gnome-extensions prefs framework-port-advisor@alexsch
 - **Slots in der Leiste** + **Stil**: vier Kartensymbole statt des Laptop-Icons –
   Schlicht (Standard), Statuspunkte oder Pille; bei Problemen gelb/rot
 - **Kachel in den Schnelleinstellungen**: zusätzliche Kachel „Ports“ mit Status und
-  demselben Inhalt; an/aus schaltet die Benachrichtigungen
-- **Empfehlungen**: besseren Slot („→ Slot 1/3/4“) und Umstecken vorschlagen
+  demselben Inhalt; hervorgehoben, solange es ein Problem gibt
+- **Empfehlungen**: besseren Slot vorschlagen („→ Slot 1 · 3 · 4“)
+- **Umstecken vorschlagen** (standardmäßig aus): optimale Belegung als Ganzes,
+  z. B. „Tauschen: Slot 2 ↔ 1“
 - **Benachrichtigungen**: Hinweis, wenn beim Einstecken ein neues Problem entsteht
 
 **Standby**: Akkuverbrauch pro Stunde je Slot-Belegung, automatisch gemessen bei jedem

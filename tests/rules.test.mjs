@@ -102,3 +102,8 @@ test('USB-3-Gerät mit 480 Mbit/s → Warnung; USB-2-Gerät (HDMI-Karte) nicht',
     assert.deepEqual(evaluate(state({1: {card: 'hdmi', device: {usbDevices: [{name: 'HDMI', version: 2.01, speed: 12}]}}})), []);
     assert.deepEqual(evaluate(state({2: {card: 'ethernet', device: {usbDevices: [{name: 'Ethernet', version: 3.2, speed: 5000}]}}})), []);
 });
+
+test('Empfehlung trennt Slots mit Mittelpunkt', () => {
+    const [f] = evaluate(state({2: {card: 'hdmi'}}));
+    assert.equal(f.hint, 'Slot 1 · 3 · 4');
+});

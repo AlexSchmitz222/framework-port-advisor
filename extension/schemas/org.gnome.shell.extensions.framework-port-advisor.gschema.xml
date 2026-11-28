@@ -30,7 +30,11 @@
     </key>
     <key name="recommendations" type="b">
       <default>true</default>
-      <summary>Empfehlungen anzeigen (besserer Slot, Umstecken)</summary>
+      <summary>Empfehlungen anzeigen (besserer Slot)</summary>
+    </key>
+    <key name="swap-suggestion" type="b">
+      <default>false</default>
+      <summary>Umstecken vorschlagen (z. B. „Tauschen: Slot 2 ↔ 1“)</summary>
     </key>
     <key name="notifications" type="b">
       <default>true</default>
