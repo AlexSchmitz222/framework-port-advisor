@@ -15,9 +15,13 @@ tools/probe.py      interaktiver Slot-Test (nutzt diagnose.py)
 diagnostics/        gesammelte Ausgaben beim Umstecken der Karten
 extension/          die GNOME-Shell-Extension
   metadata.json
-  extension.js
+  extension.js      Panel-Menü, Polling/udev, Benachrichtigungen
+  sysfs.js          liest Type-C, USB und Stromversorgung aus /sys
+  detect.js         erkennt Karten pro Slot (testbar mit node)
   rules.js          Regeltabelle aus Frameworks Port-Matrix
-  slotmap.json      port0–3 → physischer Slot 1–4
+  slotmap.json      port0–3 → physischer Slot 1–4 (gemessen)
+  stylesheet.css
+tests/              node --test tests/
 ```
 
 ## Diagnose
@@ -71,10 +75,37 @@ Strom: alle Ports 1,5 A; genau ein Port kann per PD 3 A aushandeln (first come, 
 
 Reines ES-Modul (läuft in gjs und node). Tests: `node --test tests/`
 
-## Extension testen
+## Extension installieren und testen
+
+UUID: `framework-port-advisor@alexschmitz222.github.io` · GNOME Shell 50
 
 ```sh
-ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advisor@<namespace>
+ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advisor@alexschmitz222.github.io
 ```
 
-(UUID-Namespace noch offen.)
+Unter Wayland lädt GNOME neue Extensions erst nach einem Ab- und Anmelden. Danach:
+
+```sh
+gnome-extensions enable framework-port-advisor@alexschmitz222.github.io
+journalctl -f -o cat /usr/bin/gnome-shell     # Log der Shell beobachten
+```
+
+Ohne Abmelden lässt sich die Extension in einem eigenen Fenster testen:
+`dbus-run-session gnome-shell --devkit`
+
+Nach Änderungen an den `.js`-Dateien ist unter Wayland ebenfalls ein Ab- und
+Anmelden nötig.
+
+### Was die Extension erkennt
+
+| Karte | Erkennung |
+|---|---|
+| HDMI | USB-ID `32ac:0002` (nur ~2 s nach dem Einstecken sichtbar, wird gemerkt); ohne das: Type-C-Partner mit 680 mA → „vermutet“ |
+| SD | `32ac:0009`, nur mit eingesteckter Speicherkarte |
+| Ethernet | `0bda:8156` |
+| USB-A | Type-C-Partner ohne PD-Anforderung und ohne USB-Gerät → „vermutet“ |
+| Netzteil | Laptop ist Senke; zeigt V / A / W |
+| USB-C-Karte, leere SD-Karte | unsichtbar → „leer oder nicht erkennbar“ |
+
+Noch nicht umgesetzt: Erkennung von USB4-Geräten pro Slot (Zuordnung USB4-Router →
+Slot ist noch nicht gemessen), Einstellungsdialog.

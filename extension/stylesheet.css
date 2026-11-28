@@ -1,0 +1,82 @@
+.fpa-menu {
+    min-width: 26em;
+    max-width: 30em;
+}
+
+.fpa-grid {
+    spacing: 8px;
+}
+
+.fpa-column {
+    spacing: 8px;
+}
+
+.fpa-slot {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(127, 127, 127, 0.35);
+    background-color: rgba(127, 127, 127, 0.08);
+    spacing: 2px;
+    min-height: 5.5em;
+}
+
+.fpa-slot-empty {
+    border-style: dashed;
+    background-color: transparent;
+}
+
+.fpa-slot-warning {
+    border-color: #e5a50a;
+    background-color: rgba(229, 165, 10, 0.12);
+}
+
+.fpa-slot-error {
+    border-color: #e01b24;
+    background-color: rgba(224, 27, 36, 0.14);
+}
+
+.fpa-slot-title {
+    font-size: 0.85em;
+    color: rgba(127, 127, 127, 1);
+}
+
+.fpa-slot-card {
+    font-weight: bold;
+}
+
+.fpa-slot-detail,
+.fpa-slot-caps {
+    font-size: 0.85em;
+}
+
+.fpa-slot-caps {
+    color: rgba(127, 127, 127, 1);
+    padding-top: 2px;
+}
+
+.fpa-finding {
+    spacing: 8px;
+}
+
+.fpa-finding-suggestion {
+    font-size: 0.9em;
+    padding-top: 2px;
+}
+
+.fpa-note {
+    font-size: 0.85em;
+    color: rgba(127, 127, 127, 1);
+}
+
+.fpa-ok {
+    color: #26a269;
+}
+
+.fpa-error {
+    color: #e01b24;
+}
+
+.fpa-warning,
+.fpa-warning-text {
+    color: #e5a50a;
+}
