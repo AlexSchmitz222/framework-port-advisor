@@ -25,6 +25,11 @@ def write(path: Path, value: str) -> None:
 def build(root: Path, layout: dict[int, str]) -> None:
     write(root / "class/dmi/id/product_name", "Laptop 13 (AMD Ryzen 7040Series)")
     write(root / "class/power_supply/ACAD/online", "1" if "netzteil" in layout.values() else "0")
+    bat = root / "class/power_supply/BAT1"
+    write(bat / "type", "Battery")
+    write(bat / "charge_full", "3741000")
+    write(bat / "charge_now", "2810000")
+    write(bat / "status", "Charging" if "netzteil" in layout.values() else "Discharging")
     for slot in (1, 2, 3, 4):
         card = layout.get(slot, "leer")
         n = SLOT_PORT[slot]

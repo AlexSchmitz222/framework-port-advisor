@@ -7,7 +7,11 @@
 #
 # 4. Argument: Slots in der Top-Bar anzeigen. 5. Argument (optional): Steckszenario,
 # auf das nach dem Start umgestellt wird – zeigt dann die Benachrichtigung statt des Menüs.
-# Mit PREFS=1 wird stattdessen das Einstellungsfenster abfotografiert.
+# Mit PREFS=1 wird stattdessen das Einstellungsfenster abfotografiert (PREFS_PAGE=standby|verlauf).
+# Weitere Umgebungsvariablen:
+#   QS=1                Schnelleinstellungen samt Kachel-Menü öffnen statt des Panel-Menüs
+#   PANEL_STYLE=dots    Stil in der Leiste (plain|pill|dots)
+#   SEED_STATE=VERZ     Inhalt (standby.json, events.json) als Zustand der Extension vorladen
 set -euo pipefail
 
 OUT=$(realpath -m "$1"); SCENARIO=$2; LAYOUT=${3:-laptop}; PANEL=${4:-false}; AFTER=${5:-}
@@ -16,13 +20,14 @@ UUID=framework-port-advisor@alexschmitz222.github.io
 WORK=$(mktemp -d)
 RT=$HOME/.cache/fpa-rt.$$          # kurzer Pfad: Wayland-Sockets dürfen max. 108 Zeichen lang sein
 trap 'rm -rf "$WORK" "$RT"' EXIT
-mkdir -p "$WORK/data/gnome-shell/extensions" "$WORK/config/glib-2.0/settings" "$WORK/cache" "$RT"
+mkdir -p "$WORK/data/gnome-shell/extensions" "$WORK/config/glib-2.0/settings" "$WORK/cache" "$WORK/state/framework-port-advisor" "$RT"
+[ -n "${SEED_STATE:-}" ] && cp "$SEED_STATE"/*.json "$WORK/state/framework-port-advisor/"
 chmod 700 "$RT"
 ln -s "$REPO/extension" "$WORK/data/gnome-shell/extensions/$UUID"
 glib-compile-schemas "$REPO/extension/schemas"
 python3 "$REPO/tools/fake_sysfs.py" "$WORK/sys" "$SCENARIO"
-printf "[org/gnome/shell]\nenabled-extensions=['%s']\ndisable-user-extensions=false\n[org/gnome/shell/extensions/framework-port-advisor]\npopup-layout='%s'\npanel-ports=%s\n" \
-    "$UUID" "$LAYOUT" "$PANEL" > "$WORK/config/glib-2.0/settings/keyfile"
+printf "[org/gnome/shell]\nenabled-extensions=['%s']\ndisable-user-extensions=false\n[org/gnome/shell/extensions/framework-port-advisor]\npopup-layout='%s'\npanel-ports=%s\npanel-style='%s'\n" \
+    "$UUID" "$LAYOUT" "$PANEL" "${PANEL_STYLE:-plain}" > "$WORK/config/glib-2.0/settings/keyfile"
 
 cat > "$WORK/shot.js" <<'EOF'
 // Als erlaubter Absender (MediaKeys) auf dem privaten Bus anmelden und Screenshot anfordern.
@@ -60,10 +65,10 @@ gjs -m "$WORK/shot.js" "$OUT"
 kill $PID; wait $PID 2>/dev/null || true
 EOF
 
-OPEN=1; { [ -n "$AFTER" ] || [ -n "${PREFS:-}" ]; } && OPEN=
-env -i HOME="$HOME" PATH="$PATH" USER="$USER" WORK="$WORK" REPO="$REPO" OUT="$OUT" AFTER="$AFTER" PREFS="${PREFS:-}" \
+OPEN=1; [ -n "${QS:-}" ] && OPEN=qs; { [ -n "$AFTER" ] || [ -n "${PREFS:-}" ]; } && OPEN=
+env -i HOME="$HOME" PATH="$PATH" USER="$USER" WORK="$WORK" REPO="$REPO" OUT="$OUT" AFTER="$AFTER" PREFS="${PREFS:-}" FPA_PREFS_PAGE="${PREFS_PAGE:-}" \
     FPA_SYSFS_ROOT="$WORK/sys" FPA_DEBUG_OPEN_MENU="$OPEN" \
-    XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" \
+    XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" XDG_STATE_HOME="$WORK/state" \
     XDG_RUNTIME_DIR="$RT" GSETTINGS_BACKEND=keyfile \
     timeout 70 dbus-run-session -- bash "$WORK/run.sh" >/dev/null 2>&1 || true
 

@@ -92,6 +92,8 @@ function readUsb(root) {
             product: readAttr(`${dir}/product`),
             manufacturer: readAttr(`${dir}/manufacturer`),
             speed: readAttr(`${dir}/speed`),
+            version: readAttr(`${dir}/version`),       // unterstützte USB-Version (bcdUSB), z. B. '3.20'
+            topLevel: !name.includes('.'),             // direkt am Root-Port, nicht hinter einem Hub
             rootPort: `usb${m[1]}-port${m[2]}`,
         });
     }
@@ -113,6 +115,21 @@ function readPowerSupplies(root) {
         };
     }
     return psy;
+}
+
+/** Akkustand: charge_now/charge_full (µAh) bzw. energy_* (µWh), sonst capacity (%). */
+export function readBattery(root = '/sys') {
+    const base = `${root}/class/power_supply`;
+    for (const name of listDir(base)) {
+        const dir = `${base}/${name}`;
+        if (readAttr(`${dir}/type`) !== 'Battery')
+            continue;
+        const now = Number(readAttr(`${dir}/charge_now`) ?? readAttr(`${dir}/energy_now`));
+        const full = Number(readAttr(`${dir}/charge_full`) ?? readAttr(`${dir}/energy_full`));
+        const percent = now > 0 && full > 0 ? now / full * 100 : Number(readAttr(`${dir}/capacity`));
+        return {percent, status: readAttr(`${dir}/status`)};
+    }
+    return null;
 }
 
 export function readSnapshot(root = '/sys') {

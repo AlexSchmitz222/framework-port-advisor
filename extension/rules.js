@@ -19,6 +19,9 @@ export const SLOT_IDS = Object.freeze([1, 2, 3, 4]);
 /** Strom: alle Ports 1,5 A, genau einer kann per PD 3 A aushandeln (first come, first served). */
 export const CURRENT = Object.freeze({defaultMa: 1500, highMa: 3000, highPowerPorts: 1});
 
+/** Unterhalb dieser Ladeleistung (W) gilt ein Netzteil als zu schwach (Framework liefert 60 W mit). */
+export const CHARGER_MIN_W = 45;
+
 /** Kartentypen und was sie vom Slot brauchen. */
 export const CARDS = Object.freeze({
     'usb-c':       {label: 'USB-C'},
@@ -190,6 +193,65 @@ export const RULES = [
                         message: `Slot ${s} ist auf 1,5 A begrenzt, weil Slot ${holder.s} bereits die 3 A belegt ` +
                                  `(Gerät möchte ${d.requestedMa} mA).`,
                         suggestion: `Gerät in Slot ${holder.s} kurz abziehen – dann kann Slot ${s} 3 A aushandeln.`,
+                    });
+                }
+            }
+            return out;
+        },
+    },
+    {
+        id: 'port-stuck',
+        description: 'Ein Slot bietet weniger als 3 A an, obwohl kein anderer Slot die 3 A belegt – ' +
+                     'typisches Zeichen für einen hängenden Port-Controller (hilft: Mainboard-Reset/Akku abklemmen).',
+        check(state) {
+            const slots = SLOT_IDS.map(s => ({s, d: state.slots?.[s]?.device}));
+            const budgetTaken = slots.some(({d}) => d?.laptopIsSource && (d.requestedMa ?? 0) > CURRENT.defaultMa);
+            if (budgetTaken)
+                return [];
+            return slots
+                .filter(({d}) => d && !d.laptopIsSink && d.offeredMa !== null && d.offeredMa !== undefined &&
+                                 d.offeredMa < CURRENT.highMa)
+                .map(({s, d}) => ({
+                    id: this.id, severity: SEVERITY.WARNING, slot: s,
+                    short: `Slot ${s} bietet nur ${(d.offeredMa / 1000).toLocaleString('de-DE')} A`,
+                    hint: 'Mainboard-Reset',
+                    message: `Slot ${s} (${SLOTS[s].label}) bietet nur ${d.offeredMa} mA an, obwohl kein anderer Slot ` +
+                             'die 3 A belegt. Vermutlich hängt der Port-Controller.',
+                    suggestion: 'Laptop ausschalten und Mainboard zurücksetzen (Frameworks Anleitung) bzw. Akku kurz abklemmen.',
+                }));
+        },
+    },
+    {
+        id: 'charger-weak',
+        description: `Netzteil liefert weniger als ${CHARGER_MIN_W} W.`,
+        check(state) {
+            return SLOT_IDS
+                .map(s => ({s, d: state.slots?.[s]?.device}))
+                .filter(({d}) => d?.laptopIsSink && d.chargeW !== null && d.chargeW !== undefined && d.chargeW < CHARGER_MIN_W)
+                .map(({s, d}) => ({
+                    id: this.id, severity: SEVERITY.WARNING, slot: s,
+                    short: `Netzteil in Slot ${s}: nur ${d.chargeW} W`,
+                    hint: 'Kabel/Netzteil prüfen',
+                    message: `Das Netzteil in Slot ${s} liefert nur ${d.chargeW} W – der Laptop lädt langsam oder gar nicht.`,
+                    suggestion: `Netzteil mit mindestens ${CHARGER_MIN_W} W bzw. ein für die Leistung geeignetes Kabel verwenden.`,
+                }));
+        },
+    },
+    {
+        id: 'usb-slow',
+        description: 'USB-3-Gerät läuft nur mit USB-2-Geschwindigkeit.',
+        check(state) {
+            const out = [];
+            for (const s of SLOT_IDS) {
+                for (const u of state.slots?.[s]?.device?.usbDevices ?? []) {
+                    if (!(u.version >= 3 && u.speed && u.speed <= 480))
+                        continue;
+                    out.push({
+                        id: this.id, severity: SEVERITY.WARNING, slot: s,
+                        short: `${u.name} in Slot ${s}: nur USB 2`,
+                        hint: 'neu einstecken',
+                        message: `${u.name} in Slot ${s} unterstützt USB 3, läuft aber nur mit ${u.speed} Mbit/s.`,
+                        suggestion: 'Karte bzw. Kabel neu einstecken (bei Kabeln auch gedreht), anderes Kabel probieren.',
                     });
                 }
             }

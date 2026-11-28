@@ -106,25 +106,50 @@ glib-compile-schemas extension/schemas
 
 ### Bedienung
 
-Das Menü öffnet sich mittig unter dem Panel-Element. Das Zahnrad unten rechts öffnet
-die Einstellungen (alternativ `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`):
+Das Menü öffnet sich mittig unter dem Panel-Element; das Zahnrad oben rechts öffnet die
+Einstellungen (alternativ `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`).
+
+**Allgemein**
 
 - **Layout**: Kacheln (Standard), Laptop-Skizze oder Kompakte Liste
-- **Slots in der Leiste**: statt des Laptop-Icons vier Kartensymbole in einer Pille
-  in der Top-Bar (links Slot 1/2, rechts 3/4), bei Problemen gelb/rot eingefärbt
+- **Slots in der Leiste** + **Stil**: vier Kartensymbole statt des Laptop-Icons –
+  Schlicht (Standard), Statuspunkte oder Pille; bei Problemen gelb/rot
+- **Kachel in den Schnelleinstellungen**: zusätzliche Kachel „Ports“ mit Status und
+  demselben Inhalt; an/aus schaltet die Benachrichtigungen
 - **Empfehlungen**: besseren Slot („→ Slot 1/3/4“) und Umstecken vorschlagen
 - **Benachrichtigungen**: Hinweis, wenn beim Einstecken ein neues Problem entsteht
 
+**Standby**: Akkuverbrauch pro Stunde je Slot-Belegung, automatisch gemessen bei jedem
+Standby im Akkubetrieb (≥ 15 min). Die Messung vergleicht Wanduhr und monotone Uhr
+(steht im Standby still) und funktioniert daher auch, wenn die Extension beim Sperren
+deaktiviert wird. Die letzte Messung steht auch im Menü.
+
+**Verlauf**: Ein-/Ausstecken und Probleme mit Zeitstempel (z. B. als Beleg für den Support).
+Daten liegen unter `~/.local/state/framework-port-advisor/`.
+
 Ein `?` hinter dem Kartennamen heißt: nur anhand des Stromverhaltens vermutet.
-Gelb „max 1,5 A“: Der Slot bietet gerade nur 1,5 A an (z. B. weil ein anderer Slot
-die 3 A belegt). „3 A“: Hier bekommt ein Gerät gerade mehr als 1,5 A.
+Gelb „max 1,5 A“: Der Slot bietet gerade nur 1,5 A an. „3 A“: Hier bekommt ein Gerät
+gerade mehr als 1,5 A.
+
+### Prüfungen
+
+| Befund | Bedeutung |
+|---|---|
+| HDMI/DP in Slot 2: kein Bild | Slot 2 hat keine Display-Ausgabe |
+| USB-A in Slot 1/3: mehr Standby-Verbrauch | Retimer, laut Framework |
+| USB4 in Slot 2/4: nur USB 3.2 | (noch inaktiv, s. u.) |
+| Slot N wollen 3 A | nur ein Slot bekommt 3 A |
+| Slot N bietet nur 1,5 A | ohne dass ein anderer Slot die 3 A belegt – Port-Controller hängt vermutlich (Mainboard-Reset/Akku abklemmen) |
+| Netzteil: nur N W | unter 45 W |
+| Gerät: nur USB 2 | USB-3-Gerät läuft mit ≤ 480 Mbit/s |
 
 ### Vorschau ohne Umstecken
 
 ```sh
 tools/preview.sh vorschau.png "1=usb-a 2=hdmi 3=netzteil 4=leer" laptop false
 tools/preview.sh notify.png "1=hdmi 2=usb-a" laptop false "1=usb-a 2=hdmi"   # Benachrichtigung
-PREFS=1 tools/preview.sh prefs.png "1=leer"                                     # Einstellungen
+PREFS=1 PREFS_PAGE=standby tools/preview.sh prefs.png "1=leer"                  # Einstellungen
+QS=1 PANEL_STYLE=dots tools/preview.sh qs.png "1=hdmi 2=usb-a" tiles true         # Schnelleinstellungen
 ```
 
 Startet eine unsichtbare GNOME Shell mit eigenem Session-Bus, eigenen Einstellungen

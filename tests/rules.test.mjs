@@ -74,3 +74,31 @@ test('suggestLayout: zwei Display-Karten + zwei USB-A → Displays nach 1/3 oder
     assert.ok(r.findings.every(f => f.severity !== 'error'));
     assert.equal(r.slots[2].card, 'usb-a');
 });
+
+test('hängender Port: 1,5 A ohne Grund → Warnung; mit 3-A-Gerät woanders → keine', () => {
+    const stuck = evaluate(state({4: {card: null, device: {offeredMa: 1500}}, 1: {card: null, device: {offeredMa: 3000}}}));
+    assert.deepEqual(ids(stuck), ['port-stuck@4']);
+    assert.equal(stuck[0].short, 'Slot 4 bietet nur 1,5 A');
+    const busy = evaluate(state({
+        1: {card: 'usb-c', device: {laptopIsSource: true, requestedMa: 3000, offeredMa: 3000}},
+        4: {card: null, device: {offeredMa: 1500}},
+    }));
+    assert.deepEqual(ids(busy), []);
+});
+
+test('hängender Port: Netzteil-Slot zählt nicht', () => {
+    assert.deepEqual(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, offeredMa: 1500, chargeW: 65}}})), []);
+});
+
+test('schwaches Netzteil (15 W) → Warnung, 65 W → ok', () => {
+    assert.deepEqual(ids(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, chargeW: 15}}}))), ['charger-weak@3']);
+    assert.deepEqual(evaluate(state({3: {card: 'usb-c', device: {laptopIsSink: true, chargeW: 65}}})), []);
+});
+
+test('USB-3-Gerät mit 480 Mbit/s → Warnung; USB-2-Gerät (HDMI-Karte) nicht', () => {
+    const f = evaluate(state({2: {card: 'ethernet', device: {usbDevices: [{name: 'Ethernet', version: 3.2, speed: 480}]}}}));
+    assert.deepEqual(ids(f), ['usb-slow@2']);
+    assert.equal(f[0].short, 'Ethernet in Slot 2: nur USB 2');
+    assert.deepEqual(evaluate(state({1: {card: 'hdmi', device: {usbDevices: [{name: 'HDMI', version: 2.01, speed: 12}]}}})), []);
+    assert.deepEqual(evaluate(state({2: {card: 'ethernet', device: {usbDevices: [{name: 'Ethernet', version: 3.2, speed: 5000}]}}})), []);
+});

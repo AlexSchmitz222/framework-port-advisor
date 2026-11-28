@@ -147,6 +147,14 @@ export function detect(snapshot, slotmap, memory = {}) {
         if (confidence === 'vermutet')
             label += ' (vermutet)';
 
+        device.chargeW = device.laptopIsSink && psy?.online
+            ? Math.round(psy.voltageUv * psy.currentMaxUa / 1e12) : null;
+        device.usbDevices = devs.filter(d => d.topLevel !== false).map(d => ({
+            id: d.id,
+            name: KNOWN_USB[d.id] ? CARDS[KNOWN_USB[d.id].card].label : d.product ?? d.id,
+            version: Number.parseFloat(d.version) || null,
+            speed: Number(d.speed) || null,
+        }));
         stateSlots[s] = {card, device};
         // Angebotener Strom: „max 1,5 A“, wenn der Port weniger als 3 A anbietet;
         // „3 A“, wenn ein Gerät hier mehr als 1,5 A bekommt (belegt das Budget).
