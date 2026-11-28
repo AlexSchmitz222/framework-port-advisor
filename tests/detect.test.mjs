@@ -37,7 +37,7 @@ test('HDMI: erst per USB-ID erkannt, danach über das Gedächtnis', () => {
     const typec = {port2: source({partnerPd: true, partnerSinkMa: 680})};
     const r1 = detect(snap(typec, [{name: '1-2', id: '32ac:0002', speed: '12', rootPort: 'usb1-port2'}]), slotmap);
     assert.equal(r1.slots[2].card, 'hdmi');
-    assert.equal(r1.memory[2], 'hdmi');
+    assert.equal(r1.memory[2].card, 'hdmi');
 
     const r2 = detect(snap(typec), slotmap, r1.memory);           // USB-Gerät wieder weg
     assert.equal(r2.slots[2].card, 'hdmi');
@@ -87,6 +87,24 @@ test('Gesamtbild: HDMI in 2, USB-A in 1 → Vorschlag tauschen', () => {
     const layout = suggestLayout(r.state);
     assert.equal(layout.improves, true);
     assert.deepEqual(layout.findings, []);
+});
+
+test('Gedächtnis verfällt, wenn sich der Partner ändert (Tausch ohne Pause)', () => {
+    const hdmi = {port3: source({partnerPd: true, partnerSinkMa: 680})};
+    const r1 = detect(snap(hdmi, [{name: '7-1', id: '32ac:0002', speed: '12', rootPort: 'usb7-port1'}]), slotmap);
+    assert.equal(r1.slots[1].card, 'hdmi');
+    const r2 = detect(snap({port3: source()}), slotmap, r1.memory);   // jetzt USB-A-Karte
+    assert.equal(r2.slots[1].card, 'usb-a');
+});
+
+test('Strom: Slot mit 3-A-Gerät zeigt „3 A“, Slot mit 1,5-A-Angebot „max 1,5 A“', () => {
+    const r = detect(snap({
+        port3: source({partnerSinkMa: 3000, offeredMa: 3000}),     // Slot 1: Gerät belegt 3 A
+        port1: {...emptyPort, offeredMa: 1500},                     // Slot 4: leer, nur 1,5 A
+    }), slotmap);
+    assert.deepEqual(r.slots[1].current, {text: '3 A', level: 'high'});
+    assert.deepEqual(r.slots[4].current, {text: 'max 1,5 A', level: 'limited'});
+    assert.equal(r.slots[2].current, null);
 });
 
 test('slotmap-Modellprüfung', () => {

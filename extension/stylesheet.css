@@ -1,82 +1,250 @@
+/* Framework Port Advisor */
+
 .fpa-menu {
-    min-width: 26em;
-    max-width: 30em;
+    min-width: 21em;
 }
 
-.fpa-grid {
+/* Statusfarben */
+.fpa-error   { color: #ed333b; }
+.fpa-warning { color: #e5a50a; }
+.fpa-info    { color: #62a0ea; }
+.fpa-ok      { color: #2ec27e; }
+.fpa-empty,
+.fpa-dim     { color: rgba(127, 127, 127, 0.75); }
+
+/* ---- Top-Bar -------------------------------------------------------- */
+
+/* Eine schlichte Pille mit Rahmen, kein eigener Hintergrund */
+.fpa-panel-ports {
+    spacing: 4px;
+    padding: 1px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+}
+
+.fpa-panel-group {
+    spacing: 3px;
+}
+
+.fpa-panel-port {
+    padding: 0;
+}
+
+.fpa-panel-divider {
+    width: 1px;
+    height: 12px;
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.fpa-panel-port.fpa-ok,
+.fpa-panel-port.fpa-info {
+    color: inherit;
+}
+
+.fpa-panel-port.fpa-empty {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---- gemeinsame Elemente --------------------------------------------- */
+
+.fpa-card-icon {
+    icon-size: 16px;
+}
+
+.fpa-card-icon.fpa-ok,
+.fpa-card-icon.fpa-info {
+    color: inherit;
+}
+
+.fpa-findings {
+    spacing: 6px;
+}
+
+.fpa-row {
     spacing: 8px;
 }
 
-.fpa-column {
-    spacing: 8px;
+.fpa-row-icon {
+    icon-size: 16px;
 }
 
-.fpa-slot {
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(127, 127, 127, 0.35);
-    background-color: rgba(127, 127, 127, 0.08);
-    spacing: 2px;
-    min-height: 5.5em;
+.fpa-row-text {
+    color: inherit;
 }
 
-.fpa-slot-empty {
-    border-style: dashed;
-    background-color: transparent;
-}
-
-.fpa-slot-warning {
-    border-color: #e5a50a;
-    background-color: rgba(229, 165, 10, 0.12);
-}
-
-.fpa-slot-error {
-    border-color: #e01b24;
-    background-color: rgba(224, 27, 36, 0.14);
-}
-
-.fpa-slot-title {
-    font-size: 0.85em;
+.fpa-row-hint {
     color: rgba(127, 127, 127, 1);
-}
-
-.fpa-slot-card {
-    font-weight: bold;
-}
-
-.fpa-slot-detail,
-.fpa-slot-caps {
-    font-size: 0.85em;
-}
-
-.fpa-slot-caps {
-    color: rgba(127, 127, 127, 1);
-    padding-top: 2px;
-}
-
-.fpa-finding {
-    spacing: 8px;
-}
-
-.fpa-finding-suggestion {
-    font-size: 0.9em;
-    padding-top: 2px;
 }
 
 .fpa-note {
+    font-size: 0.9em;
+}
+
+/* ---- Layout 1: Laptop-Skizze ----------------------------------------- */
+
+.fpa-laptop {
+    spacing: 0;
+    padding: 4px 0;
+}
+
+.fpa-laptop-side {
+    spacing: 10px;
+    padding-top: 6px;
+}
+
+.fpa-chip {
+    spacing: 6px;
+    min-height: 32px;
+}
+
+.fpa-chip-name {
+    font-weight: bold;
+}
+
+.fpa-chip-name.fpa-ok,
+.fpa-chip-name.fpa-info {
+    color: inherit;
+}
+
+.fpa-chip-detail {
     font-size: 0.85em;
     color: rgba(127, 127, 127, 1);
 }
 
-.fpa-ok {
-    color: #26a269;
+.fpa-tab {
+    width: 5px;
+    height: 16px;
+    border-radius: 2px;
+    background-color: rgba(127, 127, 127, 0.45);
 }
 
-.fpa-error {
-    color: #e01b24;
+.fpa-tab-ok,
+.fpa-tab-info { background-color: rgba(127, 127, 127, 0.85); }
+.fpa-tab-warning { background-color: #e5a50a; }
+.fpa-tab-error { background-color: #ed333b; }
+
+.fpa-laptop-body {
+    width: 78px;
+    height: 84px;
+    margin: 0 2px;
+    border: 2px solid rgba(127, 127, 127, 0.7);
+    border-radius: 8px;
+    padding-bottom: 8px;
 }
 
-.fpa-warning,
-.fpa-warning-text {
+.fpa-laptop-touchpad {
+    width: 26px;
+    height: 14px;
+    border: 2px solid rgba(127, 127, 127, 0.45);
+    border-radius: 3px;
+}
+
+/* ---- Layout 2: Kompakte Liste ---------------------------------------- */
+
+.fpa-list {
+    spacing: 4px;
+}
+
+.fpa-list-row {
+    spacing: 10px;
+    min-height: 26px;
+}
+
+.fpa-list-pos {
+    min-width: 2.2em;
+    color: rgba(127, 127, 127, 1);
+    font-feature-settings: "tnum";
+}
+
+.fpa-list-name {
+    font-weight: bold;
+}
+
+.fpa-list-detail {
+    color: rgba(127, 127, 127, 1);
+}
+
+.fpa-list-right {
+    spacing: 8px;
+}
+
+.fpa-status-icon {
+    icon-size: 14px;
+}
+
+/* ---- Layout 3: Kacheln ----------------------------------------------- */
+
+.fpa-tiles {
+    spacing: 8px;
+}
+
+.fpa-tiles-col {
+    spacing: 8px;
+}
+
+.fpa-tile {
+    spacing: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgba(127, 127, 127, 0.12);
+    min-height: 36px;   /* Platz für Name + Unterzeile, alle Kacheln gleich hoch */
+}
+
+.fpa-tile-empty {
+    background-color: rgba(127, 127, 127, 0.05);
+}
+
+.fpa-tile-num {
+    color: rgba(127, 127, 127, 1);
+}
+
+.fpa-tile-name {
+    font-weight: bold;
+}
+
+.fpa-tile-detail {
+    font-size: 0.85em;
+    color: rgba(127, 127, 127, 1);
+}
+
+.fpa-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: transparent;
+}
+
+.fpa-dot-ok      { background-color: #2ec27e; }
+.fpa-dot-info    { background-color: #62a0ea; }
+.fpa-dot-warning { background-color: #e5a50a; }
+.fpa-dot-error   { background-color: #ed333b; }
+
+/* ---- Strom / Unterzeile / Kopfzeile -------------------------------------- */
+
+.fpa-subline {
+    spacing: 6px;
+}
+
+.fpa-current-limited {
     color: #e5a50a;
+}
+
+.fpa-current-high {
+    color: rgba(127, 127, 127, 1);
+    font-weight: bold;
+}
+
+.fpa-header {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.fpa-settings-button {
+    padding: 6px;
+    border-radius: 999px;
+}
+
+.fpa-settings-button:hover,
+.fpa-settings-button:focus {
+    background-color: rgba(127, 127, 127, 0.2);
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.framework-port-advisor.Layout">
+    <value nick="laptop" value="0"/>
+    <value nick="list" value="1"/>
+    <value nick="tiles" value="2"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.framework-port-advisor"
+          path="/org/gnome/shell/extensions/framework-port-advisor/">
+    <key name="panel-ports" type="b">
+      <default>false</default>
+      <summary>Alle Slots direkt in der Top-Bar anzeigen</summary>
+    </key>
+    <key name="popup-layout" enum="org.gnome.shell.extensions.framework-port-advisor.Layout">
+      <default>'tiles'</default>
+      <summary>Layout des Popup-Menüs</summary>
+    </key>
+    <key name="recommendations" type="b">
+      <default>true</default>
+      <summary>Empfehlungen anzeigen (besserer Slot, Umstecken)</summary>
+    </key>
+    <key name="notifications" type="b">
+      <default>true</default>
+      <summary>Benachrichtigung bei neuen Problemen</summary>
+    </key>
+  </schema>
+</schemalist>

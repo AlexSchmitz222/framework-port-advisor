@@ -12,6 +12,8 @@ Laptops eine Expansion Card bzw. ein USB-C-Gerät am besten gesteckt werden soll
 ```
 tools/diagnose.py   Diagnose-Skript (Type-C-Ports, USB4/TB, USB-Geräte)
 tools/probe.py      interaktiver Slot-Test (nutzt diagnose.py)
+tools/fake_sysfs.py nachgebautes sysfs für Tests/Vorschau
+tools/preview.sh    Screenshot der Extension in einer unsichtbaren GNOME Shell
 diagnostics/        gesammelte Ausgaben beim Umstecken der Karten
 extension/          die GNOME-Shell-Extension
   metadata.json
@@ -96,6 +98,39 @@ Ohne Abmelden lässt sich die Extension in einem eigenen Fenster testen:
 Nach Änderungen an den `.js`-Dateien ist unter Wayland ebenfalls ein Ab- und
 Anmelden nötig.
 
+Einmalig (und nach Änderungen am Schema) die Einstellungen kompilieren:
+
+```sh
+glib-compile-schemas extension/schemas
+```
+
+### Bedienung
+
+Das Menü öffnet sich mittig unter dem Panel-Element. Das Zahnrad unten rechts öffnet
+die Einstellungen (alternativ `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`):
+
+- **Layout**: Kacheln (Standard), Laptop-Skizze oder Kompakte Liste
+- **Slots in der Leiste**: statt des Laptop-Icons vier Kartensymbole in einer Pille
+  in der Top-Bar (links Slot 1/2, rechts 3/4), bei Problemen gelb/rot eingefärbt
+- **Empfehlungen**: besseren Slot („→ Slot 1/3/4“) und Umstecken vorschlagen
+- **Benachrichtigungen**: Hinweis, wenn beim Einstecken ein neues Problem entsteht
+
+Ein `?` hinter dem Kartennamen heißt: nur anhand des Stromverhaltens vermutet.
+Gelb „max 1,5 A“: Der Slot bietet gerade nur 1,5 A an (z. B. weil ein anderer Slot
+die 3 A belegt). „3 A“: Hier bekommt ein Gerät gerade mehr als 1,5 A.
+
+### Vorschau ohne Umstecken
+
+```sh
+tools/preview.sh vorschau.png "1=usb-a 2=hdmi 3=netzteil 4=leer" laptop false
+tools/preview.sh notify.png "1=hdmi 2=usb-a" laptop false "1=usb-a 2=hdmi"   # Benachrichtigung
+PREFS=1 tools/preview.sh prefs.png "1=leer"                                     # Einstellungen
+```
+
+Startet eine unsichtbare GNOME Shell mit eigenem Session-Bus, eigenen Einstellungen
+und nachgebautem sysfs (`tools/fake_sysfs.py`) und speichert einen Screenshot. Die
+eigene Sitzung bleibt unberührt.
+
 ### Was die Extension erkennt
 
 | Karte | Erkennung |
@@ -108,4 +143,4 @@ Anmelden nötig.
 | USB-C-Karte, leere SD-Karte | unsichtbar → „leer oder nicht erkennbar“ |
 
 Noch nicht umgesetzt: Erkennung von USB4-Geräten pro Slot (Zuordnung USB4-Router →
-Slot ist noch nicht gemessen), Einstellungsdialog.
+Slot ist noch nicht gemessen).
