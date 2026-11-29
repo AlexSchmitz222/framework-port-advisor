@@ -37,14 +37,14 @@ msgstr "Modell nicht unterstützt"
 msgid "unknown"
 msgstr "unbekannt"
 
-#: extension/extension.js:426
+#: extension/extension.js:433
 #, c-format
 msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] "(+%d weiteres)"
 msgstr[1] "(+%d weitere)"
 
-#: extension/extension.js:431
+#: extension/extension.js:438
 #, c-format
 msgid "Better: %s"
 msgstr "Besser: %s"
@@ -200,8 +200,8 @@ msgid "Report stuck ports"
 msgstr "Hängende Ports melden"
 
 #: extension/prefs.js:98
-msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset"
-msgstr "Warnen, wenn ein Slot grundlos weniger Strom anbietet – hilft meist ein Mainboard-Reset"
+msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset. Always kept in the history."
+msgstr "Warnen, wenn ein Slot grundlos weniger Strom anbietet – hilft meist ein Mainboard-Reset. Im Verlauf wird es immer festgehalten."
 
 #: extension/prefs.js:99
 msgid "Notifications"

@@ -299,7 +299,7 @@ export default class FrameworkPortAdvisor extends Extension {
     }
 
     refresh(force = false) {
-        let result, snapshot;
+        let result, snapshot, allFindings;
         // Runs from a timeout: an uncaught exception would end the GLib source and thus
         // stop all further updates, so unexpected errors are logged and the tick skipped.
         try {
@@ -316,10 +316,10 @@ export default class FrameworkPortAdvisor extends Extension {
             }
             const detected = detect(snapshot, this._model, this._memory);
             this._memory = detected.memory;
+            allFindings = evaluate(detected.state, this._model);
             result = {
                 slots: detected.slots,
-                findings: evaluate(detected.state, this._model)
-                    .filter(f => f.id !== 'port-stuck' || this._settings.get_boolean('check-port-stuck')),
+                findings: allFindings.filter(f => this._isVisible(f)),
                 layout: suggestLayout(detected.state, this._model),
                 standby: this._standby,
                 sides: this._model.sides,
@@ -331,8 +331,13 @@ export default class FrameworkPortAdvisor extends Extension {
 
         this._trackStandby(snapshot, result);
         this._logChanges(result);
-        if (this._show(result, force))
-            this._notify(result.findings, result.slots);
+        this._show(result, force);
+        this._report(allFindings, result.slots);
+    }
+
+    /** Findings the user turned off stay out of menu and notifications (but go to the history). */
+    _isVisible(finding) {
+        return finding.id !== 'port-stuck' || this._settings.get_boolean('check-port-stuck');
     }
 
     /** Shows the result if it changed; returns true if it was redrawn. */
@@ -406,7 +411,8 @@ export default class FrameworkPortAdvisor extends Extension {
 
     // --- Notifications ---------------------------------------------------
 
-    _notify(findings, slots) {
+    /** Logs new problems to the history and notifies about the visible ones. */
+    _report(findings, slots) {
         const current = new Map(findings
             .filter(f => f.severity !== SEVERITY.INFO)
             .map(f => [`${f.id}@${f.slot}`, f]));
@@ -417,13 +423,14 @@ export default class FrameworkPortAdvisor extends Extension {
         const fresh = [...current].filter(([key]) => !previous.has(key)).map(([, f]) => f);
         for (const f of fresh)
             store.append(store.EVENTS, {time: Date.now(), slot: f.slot, type: f.severity, text: f.short});
-        if (fresh.length === 0 || !this._settings.get_boolean('notifications'))
+        const notify = fresh.filter(f => this._isVisible(f));
+        if (notify.length === 0 || !this._settings.get_boolean('notifications'))
             return;
         // New problems of one update are bundled into a single notification (most severe first).
-        const [first] = fresh;
+        const [first] = notify;
         const recommend = this._settings.get_boolean('recommendations');
-        const more = fresh.length > 1
-            ? ` ${format(ngettext('(+%d more)', '(+%d more)', fresh.length - 1), fresh.length - 1)}` : '';
+        const more = notify.length > 1
+            ? ` ${format(ngettext('(+%d more)', '(+%d more)', notify.length - 1), notify.length - 1)}` : '';
         const source = this._getSource();
         source.addNotification(new MessageTray.Notification({
             source,

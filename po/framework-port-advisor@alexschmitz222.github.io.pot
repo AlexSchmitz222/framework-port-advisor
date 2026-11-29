@@ -33,14 +33,14 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
-#: extension/extension.js:426
+#: extension/extension.js:433
 #, c-format
 msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:431
+#: extension/extension.js:438
 #, c-format
 msgid "Better: %s"
 msgstr ""
@@ -196,7 +196,7 @@ msgid "Report stuck ports"
 msgstr ""
 
 #: extension/prefs.js:98
-msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset"
+msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset. Always kept in the history."
 msgstr ""
 
 #: extension/prefs.js:99
