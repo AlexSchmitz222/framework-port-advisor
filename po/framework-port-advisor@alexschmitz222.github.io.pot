@@ -9,7 +9,7 @@ msgstr ""
 msgid "Charger"
 msgstr ""
 
-#: extension/detect.js:39 extension/prefs.js:103
+#: extension/detect.js:39 extension/prefs.js:108
 msgid "Device"
 msgstr ""
 
@@ -17,30 +17,30 @@ msgstr ""
 msgid "USB device"
 msgstr ""
 
-#: extension/extension.js:102
+#: extension/extension.js:103 extension/extension.js:136
 msgid "Ports"
 msgstr ""
 
-#: extension/extension.js:115 extension/extension.js:137
+#: extension/extension.js:116 extension/extension.js:139
 msgid "Expansion cards"
 msgstr ""
 
-#: extension/extension.js:134
+#: extension/extension.js:135
 msgid "Model not supported"
 msgstr ""
 
-#: extension/extension.js:302 extension/prefs.js:101 extension/rules.js:28
+#: extension/extension.js:310 extension/prefs.js:106 extension/rules.js:28
 msgid "unknown"
 msgstr ""
 
-#: extension/extension.js:416
+#: extension/extension.js:424
 #, c-format
 msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:421
+#: extension/extension.js:429
 #, c-format
 msgid "Better: %s"
 msgstr ""
@@ -69,222 +69,234 @@ msgstr ""
 msgid "bottom right"
 msgstr ""
 
-#: extension/prefs.js:21
+#: extension/prefs.js:22
 msgid "Tiles"
 msgstr ""
 
-#: extension/prefs.js:22
+#: extension/prefs.js:23
 msgid "Laptop sketch"
 msgstr ""
 
-#: extension/prefs.js:23
+#: extension/prefs.js:24
 msgid "Compact list"
 msgstr ""
 
-#: extension/prefs.js:26
+#: extension/prefs.js:27
 msgid "Plain"
 msgstr ""
 
-#: extension/prefs.js:27
+#: extension/prefs.js:28
 msgid "Status dots"
 msgstr ""
 
-#: extension/prefs.js:28
+#: extension/prefs.js:29
 msgid "Pill"
 msgstr ""
 
 #. Translators: date/time format for history and standby entries, see GLib.DateTime.format()
-#: extension/prefs.js:38
+#: extension/prefs.js:39
 #, c-format
 msgid "%b %d, %H:%M"
 msgstr ""
 
-#: extension/prefs.js:46
+#: extension/prefs.js:47
 #, c-format
 msgid "Slot %d: %s"
 msgstr ""
 
-#: extension/prefs.js:48
+#: extension/prefs.js:49
 #, c-format
 msgid "Slot %d: %s removed"
 msgstr ""
 
-#: extension/prefs.js:50
+#: extension/prefs.js:51
 #, c-format
 msgid "Slot %d: %s plugged in"
 msgstr ""
 
-#: extension/prefs.js:51
+#: extension/prefs.js:52
 #, c-format
 msgid "Slot %d: %s → %s"
 msgstr ""
 
-#: extension/prefs.js:70
+#: extension/prefs.js:71
 msgid "General"
 msgstr ""
 
-#: extension/prefs.js:73
+#: extension/prefs.js:74
 msgid "Appearance"
 msgstr ""
 
-#: extension/prefs.js:74
-msgid "Layout"
-msgstr ""
-
-#: extension/prefs.js:74
-msgid "Arrangement of the slots in the menu"
-msgstr ""
-
 #: extension/prefs.js:75
-msgid "Slots in the top bar"
-msgstr ""
-
-#: extension/prefs.js:76
-msgid "Card icons of all slots instead of the laptop icon"
+msgid "System language"
 msgstr ""
 
 #: extension/prefs.js:77
-msgid "Top bar style"
+msgid "Language"
 msgstr ""
 
 #: extension/prefs.js:78
-msgid "How the slots look in the top bar"
+msgid "Applies to the menu immediately and to this window when reopened"
+msgstr ""
+
+#: extension/prefs.js:79
+msgid "Layout"
+msgstr ""
+
+#: extension/prefs.js:79
+msgid "Arrangement of the slots in the menu"
+msgstr ""
+
+#: extension/prefs.js:80
+msgid "Slots in the top bar"
 msgstr ""
 
 #: extension/prefs.js:81
-msgid "Quick Settings tile"
+msgid "Card icons of all slots instead of the laptop icon"
 msgstr ""
 
 #: extension/prefs.js:82
-msgid "Additional \"Ports\" tile next to Wi-Fi and Bluetooth, highlighted when there is a problem"
+msgid "Top bar style"
 msgstr ""
 
-#: extension/prefs.js:85
-msgid "Hints"
+#: extension/prefs.js:83
+msgid "How the slots look in the top bar"
 msgstr ""
 
 #: extension/prefs.js:86
-msgid "Recommendations"
+msgid "Quick Settings tile"
 msgstr ""
 
 #: extension/prefs.js:87
-msgid "Suggest a better slot, e.g. \"→ Slot 1 · 3 · 4\""
+msgid "Additional \"Ports\" tile next to Wi-Fi and Bluetooth, highlighted when there is a problem"
 msgstr ""
 
-#: extension/prefs.js:88
-msgid "Suggest rearranging"
+#: extension/prefs.js:90
+msgid "Hints"
 msgstr ""
 
-#: extension/prefs.js:89
-msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
+#: extension/prefs.js:91
+msgid "Recommendations"
 msgstr ""
 
 #: extension/prefs.js:92
-msgid "Notifications"
+msgid "Suggest a better slot, e.g. \"→ Slot 1 · 3 · 4\""
 msgstr ""
 
 #: extension/prefs.js:93
+msgid "Suggest rearranging"
+msgstr ""
+
+#: extension/prefs.js:94
+msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
+msgstr ""
+
+#: extension/prefs.js:97
+msgid "Notifications"
+msgstr ""
+
+#: extension/prefs.js:98
 msgid "Notify when plugging in causes a new problem"
 msgstr ""
 
-#: extension/prefs.js:105
+#: extension/prefs.js:110
 msgid "There is no profile for this model yet, so the extension gives no advice."
 msgstr ""
 
-#: extension/prefs.js:106
+#: extension/prefs.js:111
 msgid "Not supported"
 msgstr ""
 
-#: extension/prefs.js:108 extension/prefs.js:117
+#: extension/prefs.js:113 extension/prefs.js:122
 msgid "Own profile"
 msgstr ""
 
-#: extension/prefs.js:109
+#: extension/prefs.js:114
 #, c-format
 msgid "Create it with tools/probe.py and place it in %s (see the README)."
 msgstr ""
 
-#: extension/prefs.js:117
+#: extension/prefs.js:122
 msgid "Bundled profile"
 msgstr ""
 
-#: extension/prefs.js:118
+#: extension/prefs.js:123
 #, c-format
 msgid "%d slot"
 msgid_plural "%d slots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:122
+#: extension/prefs.js:127
 msgid "Framework's port matrix"
 msgstr ""
 
-#: extension/prefs.js:123
+#: extension/prefs.js:128
 #, c-format
 msgid "As of %s"
 msgstr ""
 
-#: extension/prefs.js:125
+#: extension/prefs.js:130
 msgid "Open"
 msgstr ""
 
-#: extension/prefs.js:167
+#: extension/prefs.js:172
 msgid "Standby"
 msgstr ""
 
-#: extension/prefs.js:171
+#: extension/prefs.js:176
 msgid "Drain per arrangement"
 msgstr ""
 
-#: extension/prefs.js:172
+#: extension/prefs.js:177
 msgid "Measured automatically during every standby on battery (at least 15 minutes)."
 msgstr ""
 
-#: extension/prefs.js:177
+#: extension/prefs.js:182
 msgid "No measurements yet"
 msgstr ""
 
-#: extension/prefs.js:178
+#: extension/prefs.js:183
 msgid "Just suspend the laptop as usual."
 msgstr ""
 
-#: extension/prefs.js:184
+#: extension/prefs.js:189
 #, c-format
 msgid "%d measurement"
 msgid_plural "%d measurements"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:191
+#: extension/prefs.js:196
 msgid "Latest measurements"
 msgstr ""
 
-#: extension/prefs.js:192
+#: extension/prefs.js:197
 msgid "Delete measurements"
 msgstr ""
 
-#: extension/prefs.js:200
+#: extension/prefs.js:205
 #, c-format
 msgid "not counted: %s"
 msgstr ""
 
-#: extension/prefs.js:212
+#: extension/prefs.js:217
 msgid "History"
 msgstr ""
 
-#: extension/prefs.js:214
+#: extension/prefs.js:219
 msgid "Plugging and problems"
 msgstr ""
 
-#: extension/prefs.js:215
+#: extension/prefs.js:220
 msgid "Useful e.g. to show a stuck slot to support."
 msgstr ""
 
-#: extension/prefs.js:217
+#: extension/prefs.js:222
 msgid "Delete history"
 msgstr ""
 
-#: extension/prefs.js:220
+#: extension/prefs.js:225
 msgid "No entries yet"
 msgstr ""
 

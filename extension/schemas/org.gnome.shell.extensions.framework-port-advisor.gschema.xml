@@ -12,6 +12,10 @@
   </enum>
   <schema id="org.gnome.shell.extensions.framework-port-advisor"
           path="/org/gnome/shell/extensions/framework-port-advisor/">
+    <key name="language" type="s">
+      <default>''</default>
+      <summary>Language of the extension ('' = system language)</summary>
+    </key>
     <key name="panel-ports" type="b">
       <default>false</default>
       <summary>Show all slots directly in the top bar</summary>

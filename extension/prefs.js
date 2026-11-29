@@ -9,7 +9,8 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {N_, _, format, ngettext, setTranslator} from './i18n.js';
+import {N_, _, format, ngettext} from './i18n.js';
+import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './language.js';
 import * as store from './store.js';
 import {matchModel} from './model.js';
 import {ORIGIN_USER, loadModels, userModelDir} from './models.js';
@@ -53,8 +54,8 @@ function eventText(e) {
 
 export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
-        setTranslator(this.gettext.bind(this), this.ngettext.bind(this));
         const settings = this.getSettings();
+        applyLanguage(this, settings.get_string('language'));
         window.set_default_size(560, 640);
         const pages = {general: this._generalPage(settings), standby: this._standbyPage(), history: this._historyPage()};
         Object.values(pages).forEach(p => window.add(p));
@@ -71,6 +72,10 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
         page.add(this._deviceGroup());
 
         const look = new Adw.PreferencesGroup({title: _('Appearance')});
+        const languages = [['', N_('System language')],
+            ...availableLanguages(this).map(code => [code, LANGUAGE_NAMES[code] ?? code])];
+        look.add(this._combo(settings, 'language', languages, _('Language'),
+            _('Applies to the menu immediately and to this window when reopened')));
         look.add(this._combo(settings, 'popup-layout', LAYOUTS, _('Layout'), _('Arrangement of the slots in the menu')));
         look.add(this._switch(settings, 'panel-ports', _('Slots in the top bar'),
             _('Card icons of all slots instead of the laptop icon')));

@@ -16,6 +16,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 import {_, format, ngettext, setTranslator} from './i18n.js';
+import {applyLanguage} from './language.js';
 import {SEVERITY, evaluate, suggestLayout} from './rules.js';
 import {detect} from './detect.js';
 import {matchModel, slotIds} from './model.js';
@@ -132,6 +133,7 @@ class FpaQuickToggle extends QuickMenuToggle {
         if (!this._result)
             return;
         const text = this._result.unsupported ? _('Model not supported') : summary(this._result.findings);
+        this.title = _('Ports');
         this.subtitle = text;
         this.checked = this._result.findings.some(f => f.severity !== SEVERITY.INFO);
         this.menu.setHeader(this._ext.gicon('fpa-laptop'), _('Expansion cards'), text);
@@ -164,8 +166,8 @@ class FpaQuickIndicator extends SystemIndicator {
 
 export default class FrameworkPortAdvisor extends Extension {
     enable() {
-        setTranslator(this.gettext.bind(this), this.ngettext.bind(this));
         this._settings = this.getSettings();
+        applyLanguage(this, this._settings.get_string('language'));
         this._models = loadModels(this.path);
         this._model = null;
         // Development hook: read a fake sysfs tree instead of /sys (tools/preview.sh).
@@ -183,7 +185,13 @@ export default class FrameworkPortAdvisor extends Extension {
 
         this._indicator = new Indicator(this);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
-        this._settings.connectObject('changed::quick-settings', () => this._syncQuickSettings(), this);
+        this._settings.connectObject(
+            'changed::quick-settings', () => this._syncQuickSettings(),
+            'changed::language', () => {
+                applyLanguage(this, this._settings.get_string('language'));
+                this.refresh(true);     // all texts are produced per refresh, so this re-translates
+            },
+            this);
         this._syncQuickSettings();
 
         this._pollId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, POLL_SECONDS, () => {

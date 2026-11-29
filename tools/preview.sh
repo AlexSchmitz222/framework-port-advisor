@@ -14,7 +14,8 @@
 #   PANEL_STYLE=dots    top bar style (plain|pill|dots)
 #   SEED_STATE=DIR      preload state (standby.json, events.json)
 #   MODEL=unknown       simulate a device without a profile (else a model id from extension/models/)
-#   UI_LANG=de_DE.UTF-8 UI language (default: English)
+#   UI_LANG=de_DE.UTF-8 system language of the session (default: English)
+#   LANGUAGE_OVERRIDE=de  extension's language setting (default: system language)
 set -euo pipefail
 
 UI_LANG=${UI_LANG:-C.UTF-8}
@@ -30,8 +31,8 @@ chmod 700 "$RT"
 ln -s "$REPO/extension" "$WORK/data/gnome-shell/extensions/$UUID"
 "$REPO/tools/build.sh" >/dev/null
 python3 "$REPO/tools/fake_sysfs.py" "$WORK/sys" "$SCENARIO" ${MODEL:-}
-printf "[org/gnome/shell]\nenabled-extensions=['%s']\ndisable-user-extensions=false\n[org/gnome/shell/extensions/framework-port-advisor]\npopup-layout='%s'\npanel-ports=%s\npanel-style='%s'\n" \
-    "$UUID" "$LAYOUT" "$PANEL" "${PANEL_STYLE:-plain}" > "$WORK/config/glib-2.0/settings/keyfile"
+printf "[org/gnome/shell]\nenabled-extensions=['%s']\ndisable-user-extensions=false\n[org/gnome/shell/extensions/framework-port-advisor]\npopup-layout='%s'\npanel-ports=%s\npanel-style='%s'\nlanguage='%s'\n" \
+    "$UUID" "$LAYOUT" "$PANEL" "${PANEL_STYLE:-plain}" "${LANGUAGE_OVERRIDE:-}" > "$WORK/config/glib-2.0/settings/keyfile"
 
 cat > "$WORK/shot.js" <<'EOF'
 // Own an allowed sender name (MediaKeys) on the private bus and request a screenshot.

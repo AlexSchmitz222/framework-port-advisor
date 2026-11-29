@@ -21,7 +21,7 @@ mapping of Type-C ports to physical slots.
 - **Standby measurement**: battery drain per hour for each slot arrangement – shows what a
   USB-A card in the wrong slot actually costs
 - **History** of all plug events and problems (useful when talking to support)
-- **Translations**: English, German
+- **Translations**: English, German – follows the system language or can be set per extension
 
 ![Notification](docs/notification.png)
 
@@ -71,6 +71,7 @@ The gear in the menu opens the preferences
 
 | Setting | Default | |
 |---|---|---|
+| Language | System language | system language or a fixed one (English, Deutsch, …) |
 | Layout | Tiles | tiles, laptop sketch or compact list |
 | Slots in the top bar | off | card icons of all slots instead of the laptop icon |
 | Top bar style | Plain | plain, status dots or pill |
@@ -193,7 +194,13 @@ tools/build.sh                  # compile into extension/locale/
 ```
 
 `tools/i18n.py` uses `xgettext`/`msgmerge`/`msgfmt` when installed and falls back to a
-small built-in implementation otherwise.
+small built-in implementation otherwise. New languages automatically appear in the
+language setting once compiled.
+
+The language setting does not change GNOME's locale: for a language other than the
+system one the extension reads its own compiled catalog (`extension/locale/<lang>/…mo`).
+Plural forms use the "n != 1" rule, which fits English and German; languages with other
+plural rules would need an extension of `catalogTranslator()` in `extension/i18n.js`.
 
 ## Development
 
@@ -208,6 +215,7 @@ extension/
   model.js       model profiles: selection, validation         │ testable with node
   standby.js     standby evaluation                            │
   i18n.js        gettext helpers for the pure modules          ┘
+  language.js    language setting (system or override)
   models.js      loads model profiles (bundled + ~/.config)
   store.js       JSON store in ~/.local/state
   models/        model profiles

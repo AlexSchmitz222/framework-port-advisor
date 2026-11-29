@@ -86,3 +86,29 @@ test('without translation: English source strings', async () => {
     assert.equal(f.hint, 'Slot 1 · 3 · 4');
     useGerman();
 });
+
+test('language override: the compiled German catalog is parsed and used', async () => {
+    const {execFileSync} = await import('node:child_process');
+    const {mkdtempSync} = await import('node:fs');
+    const {tmpdir} = await import('node:os');
+    const {join} = await import('node:path');
+    const {catalogTranslator, parseMo, setTranslator} = await import('../extension/i18n.js');
+    // compile po/de.po into a temporary .mo with the project's own tool
+    const moDir = mkdtempSync(join(tmpdir(), 'fpa-mo-'));
+    execFileSync('python3', ['-c', `
+import sys; sys.path.insert(0, ${JSON.stringify(new URL('../tools', import.meta.url).pathname)})
+import i18n; from pathlib import Path
+po = Path(${JSON.stringify(new URL('../po/de.po', import.meta.url).pathname)})
+i18n.write_mo(Path(${JSON.stringify(moDir)}) / 'de.mo', 'Plural-Forms: nplurals=2; plural=(n != 1);\\n', i18n.parse_po(po)[1])
+`]);
+    const catalog = parseMo(new Uint8Array(readFileSync(join(moDir, 'de.mo'))));
+    const [gettext, ngettext] = catalogTranslator(catalog);
+    assert.equal(gettext('Settings'), 'Einstellungen');
+    assert.equal(ngettext('%d problem', '%d problems', 1), '%d Problem');
+    assert.equal(ngettext('%d problem', '%d problems', 3), '%d Probleme');
+    assert.equal(gettext('not in the catalog'), 'not in the catalog');
+    setTranslator(gettext, ngettext, 'de');
+    const [f] = evaluate({slots: {2: {card: 'hdmi'}}}, models[0]);
+    assert.equal(f.short, 'HDMI in Slot 2: kein Bild');
+    useGerman();
+});
