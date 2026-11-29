@@ -298,13 +298,11 @@ export function buildPanelPorts(ext, box, slots, findings, style, sides) {
                 gicon: ext.gicon(slots[s].icon),
                 style_class: `system-status-icon fpa-panel-port${colored ? ` fpa-${status}` : ''}`,
             });
-            if (style === 'dots') {
+            if (style === 'dots' && (status === 'error' || status === 'warning')) {
+                // Only slots with a problem get the dot – and thus shift up; all others stay centred.
                 const cell = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-panel-cell', y_align: Clutter.ActorAlign.CENTER});
                 cell.add_child(icon);
-                cell.add_child(new St.Widget({
-                    style_class: `fpa-panel-dot fpa-dot-${status === 'error' || status === 'warning' ? status : 'none'}`,
-                    x_align: Clutter.ActorAlign.CENTER,
-                }));
+                cell.add_child(new St.Widget({style_class: `fpa-panel-dot fpa-dot-${status}`, x_align: Clutter.ActorAlign.CENTER}));
                 g.add_child(cell);
             } else {
                 g.add_child(icon);
