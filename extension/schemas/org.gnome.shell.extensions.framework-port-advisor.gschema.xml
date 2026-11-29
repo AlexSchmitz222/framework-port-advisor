@@ -40,6 +40,10 @@
       <default>false</default>
       <summary>Suggest rearranging (e.g. "Swap: slot 2 ↔ 1")</summary>
     </key>
+    <key name="check-port-stuck" type="b">
+      <default>true</default>
+      <summary>Report ports that offer less current without reason (stuck port controller)</summary>
+    </key>
     <key name="notifications" type="b">
       <default>true</default>
       <summary>Notify about new problems</summary>

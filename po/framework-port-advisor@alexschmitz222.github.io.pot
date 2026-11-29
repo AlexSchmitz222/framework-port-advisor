@@ -9,7 +9,7 @@ msgstr ""
 msgid "Charger"
 msgstr ""
 
-#: extension/detect.js:39 extension/prefs.js:108
+#: extension/detect.js:39 extension/prefs.js:110
 msgid "Device"
 msgstr ""
 
@@ -29,18 +29,18 @@ msgstr ""
 msgid "Model not supported"
 msgstr ""
 
-#: extension/extension.js:310 extension/prefs.js:106 extension/rules.js:28
+#: extension/extension.js:311 extension/prefs.js:108 extension/rules.js:28
 msgid "unknown"
 msgstr ""
 
-#: extension/extension.js:424
+#: extension/extension.js:426
 #, c-format
 msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:429
+#: extension/extension.js:431
 #, c-format
 msgid "Better: %s"
 msgstr ""
@@ -192,111 +192,119 @@ msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
 msgstr ""
 
 #: extension/prefs.js:97
-msgid "Notifications"
+msgid "Report stuck ports"
 msgstr ""
 
 #: extension/prefs.js:98
+msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset"
+msgstr ""
+
+#: extension/prefs.js:99
+msgid "Notifications"
+msgstr ""
+
+#: extension/prefs.js:100
 msgid "Notify when plugging in causes a new problem"
 msgstr ""
 
-#: extension/prefs.js:110
+#: extension/prefs.js:112
 msgid "There is no profile for this model yet, so the extension gives no advice."
 msgstr ""
 
-#: extension/prefs.js:111
+#: extension/prefs.js:113
 msgid "Not supported"
 msgstr ""
 
-#: extension/prefs.js:113 extension/prefs.js:122
+#: extension/prefs.js:115 extension/prefs.js:124
 msgid "Own profile"
 msgstr ""
 
-#: extension/prefs.js:114
+#: extension/prefs.js:116
 #, c-format
 msgid "Create it with tools/probe.py and place it in %s (see the README)."
 msgstr ""
 
-#: extension/prefs.js:122
+#: extension/prefs.js:124
 msgid "Bundled profile"
 msgstr ""
 
-#: extension/prefs.js:123
+#: extension/prefs.js:125
 #, c-format
 msgid "%d slot"
 msgid_plural "%d slots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:127
+#: extension/prefs.js:129
 msgid "Framework's port matrix"
 msgstr ""
 
-#: extension/prefs.js:128
+#: extension/prefs.js:130
 #, c-format
 msgid "As of %s"
 msgstr ""
 
-#: extension/prefs.js:130
+#: extension/prefs.js:132
 msgid "Open"
 msgstr ""
 
-#: extension/prefs.js:172
+#: extension/prefs.js:174
 msgid "Standby"
 msgstr ""
 
-#: extension/prefs.js:176
+#: extension/prefs.js:178
 msgid "Drain per arrangement"
 msgstr ""
 
-#: extension/prefs.js:177
+#: extension/prefs.js:179
 msgid "Measured automatically during every standby on battery (at least 15 minutes)."
 msgstr ""
 
-#: extension/prefs.js:182
+#: extension/prefs.js:184
 msgid "No measurements yet"
 msgstr ""
 
-#: extension/prefs.js:183
+#: extension/prefs.js:185
 msgid "Just suspend the laptop as usual."
 msgstr ""
 
-#: extension/prefs.js:189
+#: extension/prefs.js:191
 #, c-format
 msgid "%d measurement"
 msgid_plural "%d measurements"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/prefs.js:196
+#: extension/prefs.js:198
 msgid "Latest measurements"
 msgstr ""
 
-#: extension/prefs.js:197
+#: extension/prefs.js:199
 msgid "Delete measurements"
 msgstr ""
 
-#: extension/prefs.js:205
+#: extension/prefs.js:207
 #, c-format
 msgid "not counted: %s"
 msgstr ""
 
-#: extension/prefs.js:217
+#: extension/prefs.js:219
 msgid "History"
 msgstr ""
 
-#: extension/prefs.js:219
+#: extension/prefs.js:221
 msgid "Plugging and problems"
 msgstr ""
 
-#: extension/prefs.js:220
+#: extension/prefs.js:222
 msgid "Useful e.g. to show a stuck slot to support."
 msgstr ""
 
-#: extension/prefs.js:222
+#: extension/prefs.js:224
 msgid "Delete history"
 msgstr ""
 
-#: extension/prefs.js:225
+#: extension/prefs.js:227
 msgid "No entries yet"
 msgstr ""
 

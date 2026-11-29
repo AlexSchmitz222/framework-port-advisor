@@ -187,6 +187,7 @@ export default class FrameworkPortAdvisor extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._settings.connectObject(
             'changed::quick-settings', () => this._syncQuickSettings(),
+            'changed::check-port-stuck', () => this.refresh(true),
             'changed::language', () => {
                 applyLanguage(this, this._settings.get_string('language'));
                 this.refresh(true);     // all texts are produced per refresh, so this re-translates
@@ -317,7 +318,8 @@ export default class FrameworkPortAdvisor extends Extension {
             this._memory = detected.memory;
             result = {
                 slots: detected.slots,
-                findings: evaluate(detected.state, this._model),
+                findings: evaluate(detected.state, this._model)
+                    .filter(f => f.id !== 'port-stuck' || this._settings.get_boolean('check-port-stuck')),
                 layout: suggestLayout(detected.state, this._model),
                 standby: this._standby,
                 sides: this._model.sides,

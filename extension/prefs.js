@@ -94,6 +94,8 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
             _('Best arrangement as a whole, e.g. "Swap: slot 2 ↔ 1"'));
         settings.bind('recommendations', swap, 'sensitive', Gio.SettingsBindFlags.GET);
         hints.add(swap);
+        hints.add(this._switch(settings, 'check-port-stuck', _('Report stuck ports'),
+            _('Warn when a slot offers less current without reason – usually fixed by a mainboard reset')));
         hints.add(this._switch(settings, 'notifications', _('Notifications'),
             _('Notify when plugging in causes a new problem')));
         page.add(hints);

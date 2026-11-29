@@ -78,6 +78,7 @@ The gear in the menu opens the preferences
 | Quick Settings tile | on | "Ports" tile, highlighted while there is a problem |
 | Recommendations | on | suggest a better slot ("→ Slot 1 · 3 · 4") |
 | Suggest rearranging | off | best arrangement as a whole ("Swap: slot 2 ↔ 1") |
+| Report stuck ports | on | warn when a slot offers less current without reason |
 | Notifications | on | notify about new problems |
 
 It also shows the detected model with a link to its port matrix.
