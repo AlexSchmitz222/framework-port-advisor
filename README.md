@@ -183,6 +183,11 @@ How to create one:
 5. **Contribute**: profile to `extension/models/`, measurement to `diagnostics/` –
    `npm test` validates all bundled profiles.
 
+The profile format is not tied to expansion cards: a laptop with fixed USB-C ports can be
+described the same way (one "slot" per port, `usbAHighPower` left out). Detection only
+uses standard Linux interfaces (Type-C/UCSI, USB, power supplies), so such profiles work
+without changes to the extension – the UI just keeps calling them slots.
+
 ## Translating
 
 Source strings are English. Translations live in `po/`:

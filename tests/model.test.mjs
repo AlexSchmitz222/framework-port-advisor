@@ -37,6 +37,9 @@ test('validateModel finds typical mistakes', () => {
     badUsb.slots[1].usb = 'usb5';
     assert.match(validateModel(badUsb).join(), /usb must/);
     assert.match(validateModel({}).join(), /id missing/);
+    const noUsbA = structuredClone(base);
+    delete noUsbA.slots[1].usbAHighPower;      // optional, e.g. for laptops without expansion cards
+    assert.deepEqual(validateModel(noUsbA), []);
 });
 
 // Made-up model with 6 slots (test only, no real data): checks that rules,

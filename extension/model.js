@@ -53,7 +53,9 @@ export function validateModel(m) {
         need(typeof slot.label === 'string', `slot ${s}: label missing`);
         need(typeof slot.display === 'boolean', `slot ${s}: display (true/false) missing`);
         need(USB_KINDS.includes(slot.usb), `slot ${s}: usb must be ${USB_KINDS.join(' or ')}`);
-        need(typeof slot.usbAHighPower === 'boolean', `slot ${s}: usbAHighPower (true/false) missing`);
+        // Optional: only meaningful for Framework's USB-A card (retimers); missing = false.
+        need(slot.usbAHighPower === undefined || typeof slot.usbAHighPower === 'boolean',
+            `slot ${s}: usbAHighPower must be true or false`);
         need(/^port\d+$/.test(slot.typecPort ?? ''), `slot ${s}: typecPort (e.g. port0) missing`);
         need(Array.isArray(slot.usbRootPorts) && slot.usbRootPorts.length > 0, `slot ${s}: usbRootPorts missing`);
         need(!ports.has(slot.typecPort), `slot ${s}: typecPort ${slot.typecPort} used twice`);
