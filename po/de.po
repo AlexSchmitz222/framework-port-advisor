@@ -200,8 +200,8 @@ msgid "Report stuck ports"
 msgstr "Hängende Ports melden"
 
 #: extension/prefs.js:98
-msgid "Warn when a slot offers less current without reason – usually fixed by a mainboard reset. Always kept in the history."
-msgstr "Warnen, wenn ein Slot grundlos weniger Strom anbietet – hilft meist ein Mainboard-Reset. Im Verlauf wird es immer festgehalten."
+msgid "Warn when a slot offers less current without reason – usually fixed by disconnecting the battery in the BIOS. Always kept in the history."
+msgstr "Warnen, wenn ein Slot grundlos weniger Strom anbietet – hilft meist, den Akku im BIOS zu trennen. Im Verlauf wird es immer festgehalten."
 
 #: extension/prefs.js:99
 msgid "Notifications"
@@ -423,58 +423,58 @@ msgstr "Slot %d ist auf %s A begrenzt, weil Slot %d bereits die %s A belegt (Ger
 msgid "Unplug the device in slot %d briefly – then slot %d can negotiate %s A."
 msgstr "Gerät in Slot %d kurz abziehen – dann kann Slot %d %s A aushandeln."
 
-#: extension/rules.js:219
+#: extension/rules.js:220
 #, c-format
 msgid "Slot %d only offers %s A"
 msgstr "Slot %d bietet nur %s A"
 
-#: extension/rules.js:220
-msgid "mainboard reset"
-msgstr "Mainboard-Reset"
-
 #: extension/rules.js:221
+msgid "disconnect battery in BIOS"
+msgstr "Akku im BIOS trennen"
+
+#: extension/rules.js:222
 #, c-format
 msgid "Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck."
 msgstr "Slot %d (%s) bietet nur %d mA an, obwohl kein anderer Slot den hohen Strom belegt. Vermutlich hängt der Port-Controller."
 
-#: extension/rules.js:223
-msgid "Shut down and reset the mainboard (see Framework's guide) or disconnect the battery briefly."
-msgstr "Ausschalten und das Mainboard zurücksetzen (siehe Frameworks Anleitung) oder den Akku kurz abklemmen."
+#: extension/rules.js:224
+msgid "Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Alternatively reset the mainboard (see Framework's guide)."
+msgstr "Den Akku im BIOS-Setup trennen – der Laptop startet wieder, sobald das Netzteil angeschlossen wird. Alternativ das Mainboard zurücksetzen (siehe Frameworks Anleitung)."
 
-#: extension/rules.js:236
+#: extension/rules.js:237
 #, c-format
 msgid "Charger in slot %d: only %d W"
 msgstr "Netzteil in Slot %d: nur %d W"
 
-#: extension/rules.js:237
+#: extension/rules.js:238
 msgid "check cable/charger"
 msgstr "Kabel/Netzteil prüfen"
 
-#: extension/rules.js:238
+#: extension/rules.js:239
 #, c-format
 msgid "The charger in slot %d only delivers %d W – the laptop charges slowly or not at all."
 msgstr "Das Netzteil in Slot %d liefert nur %d W – der Laptop lädt langsam oder gar nicht."
 
-#: extension/rules.js:239
+#: extension/rules.js:240
 #, c-format
 msgid "Use a charger with at least %d W and a cable rated for it."
 msgstr "Netzteil mit mindestens %d W und ein dafür geeignetes Kabel verwenden."
 
-#: extension/rules.js:253
+#: extension/rules.js:254
 #, c-format
 msgid "%s in slot %d: USB 2 only"
 msgstr "%s in Slot %d: nur USB 2"
 
-#: extension/rules.js:254
+#: extension/rules.js:255
 msgid "replug"
 msgstr "neu einstecken"
 
-#: extension/rules.js:255
+#: extension/rules.js:256
 #, c-format
 msgid "%s in slot %d supports USB 3 but only runs at %d Mbit/s."
 msgstr "%s in Slot %d unterstützt USB 3, läuft aber nur mit %d Mbit/s."
 
-#: extension/rules.js:256
+#: extension/rules.js:257
 msgid "Replug the card or cable (cables also flipped), or try another cable."
 msgstr "Karte bzw. Kabel neu einstecken (Kabel auch gedreht) oder ein anderes Kabel probieren."
 

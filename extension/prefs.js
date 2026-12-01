@@ -95,7 +95,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
         settings.bind('recommendations', swap, 'sensitive', Gio.SettingsBindFlags.GET);
         hints.add(swap);
         hints.add(this._switch(settings, 'check-port-stuck', _('Report stuck ports'),
-            _('Warn when a slot offers less current without reason – usually fixed by a mainboard reset. Always kept in the history.')));
+            _('Warn when a slot offers less current without reason – usually fixed by disconnecting the battery in the BIOS. Always kept in the history.')));
         hints.add(this._switch(settings, 'notifications', _('Notifications'),
             _('Notify when plugging in causes a new problem')));
         page.add(hints);

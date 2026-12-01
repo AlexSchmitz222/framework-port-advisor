@@ -203,7 +203,8 @@ export const RULES = [
     },
     {
         // A slot offers less than the high current although no other slot holds it – a typical
-        // sign of a stuck port controller (fixed by a mainboard reset / disconnecting the battery).
+        // sign of a stuck port controller. Fixed by disconnecting the battery in the BIOS setup
+        // (confirmed on a Laptop 13 AMD 7040), a mainboard reset or unplugging the battery.
         id: 'port-stuck',
         check(state, m) {
             const C = m.current;
@@ -217,10 +218,10 @@ export const RULES = [
                 .map(({s, d}) => ({
                     id: this.id, severity: SEVERITY.WARNING, slot: s,
                     short: format(_('Slot %d only offers %s A'), s, number(d.offeredMa / 1000, 1)),
-                    hint: _('mainboard reset'),
+                    hint: _('disconnect battery in BIOS'),
                     message: format(_('Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck.'),
                         s, _(m.slots[s].label), d.offeredMa),
-                    suggestion: _('Shut down and reset the mainboard (see Framework\'s guide) or disconnect the battery briefly.'),
+                    suggestion: _('Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Alternatively reset the mainboard (see Framework\'s guide).'),
                 }));
         },
     },
