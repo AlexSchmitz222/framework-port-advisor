@@ -5,6 +5,8 @@ __pycache__/
 # GNOME-Shell-Extension: Build-Artefakte
 *.zip
 *.shell-extension.zip
+# ...except committed release packages (tools/build.sh release)
+!releases/*.zip
 extension/schemas/gschemas.compiled
 
 # Editor / OS

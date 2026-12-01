@@ -38,8 +38,31 @@ generations, Laptop 12, Laptop 16 with six slots). See
 
 ## Installation
 
-Requirements: GNOME Shell 50, Python 3, `glib-compile-schemas` (package `libglib2.0-bin`
-or similar).
+Requirement: GNOME Shell 50.
+
+### From a release package
+
+Ready-made packages are in [`releases/`](releases/) – take the newest
+`framework-port-advisor@alexschmitz222.github.io-v<version>.shell-extension.zip`:
+
+```sh
+gnome-extensions install --force releases/framework-port-advisor@alexschmitz222.github.io-v0.4.0.shell-extension.zip
+```
+
+This installs the extension for your user under
+`~/.local/share/gnome-shell/extensions/`. On Wayland, GNOME only picks up new extensions
+after logging out and in again. Then:
+
+```sh
+gnome-extensions enable framework-port-advisor@alexschmitz222.github.io
+```
+
+To update, install the newer package the same way and log out and in.
+
+### From source (for development)
+
+Additionally requires Python 3 and `glib-compile-schemas` (package `libglib2.0-bin` or
+similar).
 
 ```sh
 git clone https://github.com/AlexSchmitz222/framework-port-advisor.git
@@ -48,14 +71,9 @@ tools/build.sh
 ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advisor@alexschmitz222.github.io
 ```
 
-`tools/build.sh` compiles the settings schema and the translations. On Wayland, GNOME
-only picks up new extensions after logging out and in again. Then:
-
-```sh
-gnome-extensions enable framework-port-advisor@alexschmitz222.github.io
-```
-
-After updating (`git pull`), run `tools/build.sh` again and log out and in.
+`tools/build.sh` compiles the settings schema and the translations; the symlink makes code
+changes take effect at the next login. After updating (`git pull`), run `tools/build.sh`
+again and log out and in.
 
 ## Usage
 
@@ -267,8 +285,11 @@ npm run lint
 
 ESLint follows the [GJS style guide](https://gjs.guide/guides/gjs/style-guide.html).
 
-**Package for extensions.gnome.org**: `tools/build.sh pack` creates
-`build/<uuid>.shell-extension.zip` with only the files the extension needs.
+**Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip` with only
+the files the extension needs. `tools/build.sh release` additionally copies it to
+`releases/<uuid>-v<version>.shell-extension.zip` (version from `version-name` in
+`extension/metadata.json`); it refuses to overwrite an existing release, so raise the
+version first. Release packages are committed.
 
 **Preview without replugging** – starts an invisible GNOME Shell with its own session
 bus, settings, state directory and a fake `/sys`; your own session is not touched:
