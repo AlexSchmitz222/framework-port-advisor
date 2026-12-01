@@ -65,3 +65,31 @@ export function validateModel(m) {
     }
     return errors;
 }
+
+export const ORIGIN_BUNDLED = 'bundled';
+export const ORIGIN_USER = 'user';
+
+/**
+ * Turns profile files into the list of usable models. entries: [{path, text, origin}] in
+ * load order – later entries (user profiles) override earlier ones with the same id.
+ * Returns {models, problems: [{path, reason}]}; invalid files are skipped.
+ */
+export function parseModels(entries) {
+    const byId = new Map();
+    const problems = [];
+    for (const {path, text, origin} of entries) {
+        let model;
+        try {
+            model = JSON.parse(text);
+        } catch (e) {
+            problems.push({path, reason: `unreadable: ${e.message}`});
+            continue;
+        }
+        const errors = validateModel(model);
+        if (errors.length)
+            problems.push({path, reason: errors.join('; ')});
+        else
+            byId.set(model.id, {...model, origin});
+    }
+    return {models: [...byId.values()], problems};
+}

@@ -2,7 +2,7 @@
 // Test helper: installs the German translation from po/de.po, so the tests check the
 // texts users actually see – and that every string has a translation.
 import {readFileSync} from 'node:fs';
-import {setTranslator} from '../extension/i18n.js';
+import {setTranslator} from '../extension/core/i18n.js';
 
 function unquote(s) {
     return JSON.parse(s);

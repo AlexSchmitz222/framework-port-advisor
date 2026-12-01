@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Presentation shared by the panel menu and the Quick Settings tile.
+// GNOME Shell widgets shared by the panel menu and the Quick Settings tile. The text logic
+// they display comes from core/present.js.
 
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
@@ -8,9 +9,9 @@ import St from 'gi://St';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {_, format, ngettext} from './i18n.js';
-import {SEVERITY, cardLabel} from './rules.js';
-import {formatHours, formatRate} from './standby.js';
+import {_, format} from '../core/i18n.js';
+import {describeMoves, slotStatus, worstSeverity} from '../core/present.js';
+import {formatHours, formatRate} from '../core/standby.js';
 
 const VERTICAL = Clutter.Orientation.VERTICAL;
 
@@ -26,19 +27,6 @@ export function label(text, styleClass, {wrap = false, expand = false} = {}) {
     if (wrap)
         l.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
     return l;
-}
-
-export function worstSeverity(findings) {
-    for (const sev of [SEVERITY.ERROR, SEVERITY.WARNING, SEVERITY.INFO]) {
-        if (findings.some(f => f.severity === sev))
-            return sev;
-    }
-    return null;
-}
-
-/** Status of a slot: error | warning | info | ok | empty */
-export function slotStatus(slot, findings) {
-    return worstSeverity(findings) ?? (slot.card ? 'ok' : 'empty');
 }
 
 export function staticItem(child, styleClass = null) {
@@ -57,21 +45,6 @@ function positionGlyph(s, sides) {
     if (i === col.length - 1)
         return left ? '↙' : '↘';
     return left ? '←' : '→';
-}
-
-/** Short status for subtitles (Quick Settings): 'All good', '1 problem' … */
-export function summary(findings) {
-    const problems = findings.filter(f => f.severity !== SEVERITY.INFO).length;
-    if (problems === 0)
-        return _('All good');
-    return format(ngettext('%d problem', '%d problems', problems), problems);
-}
-
-/** Rearrangement as a one-liner: swap of two slots or single moves. */
-function describeMoves(moves) {
-    if (moves.length === 2 && moves[0].from === moves[1].to && moves[0].to === moves[1].from)
-        return format(_('Swap: slot %d ↔ %d'), moves[0].from, moves[0].to);
-    return moves.map(m => `${cardLabel(m.card)} ${m.from}→${m.to}`).join(' · ');
 }
 
 /**

@@ -9,14 +9,14 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {N_, _, format, ngettext} from './i18n.js';
-import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './language.js';
-import * as store from './store.js';
-import {matchModel} from './model.js';
-import {ORIGIN_USER, loadModels, userModelDir} from './models.js';
-import {readAttr} from './sysfs.js';
-import {kindName} from './detect.js';
-import {formatHours, formatRate, layoutLabel, reasonText, summarize} from './standby.js';
+import {N_, _, format, ngettext} from './core/i18n.js';
+import {STORE} from './core/advisor.js';
+import {kindName} from './core/detect.js';
+import {ORIGIN_USER, matchModel} from './core/model.js';
+import {formatHours, formatRate, layoutLabel, reasonText, summarize} from './core/standby.js';
+import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './gnome/language.js';
+import {loadModels, userModelDir} from './gnome/models.js';
+import {fs, store} from './gnome/platform.js';
 
 const LAYOUTS = [
     ['tiles', N_('Tiles')],
@@ -105,7 +105,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
     _deviceGroup() {
         // Development hook: fake sysfs tree (tools/preview.sh).
         const root = GLib.getenv('FPA_SYSFS_ROOT') || '/sys';
-        const product = readAttr(`${root}/class/dmi/id/product_name`) ?? _('unknown');
+        const product = fs.read(`${root}/class/dmi/id/product_name`) ?? _('unknown');
         const model = matchModel(loadModels(this.path), product);
         const group = new Adw.PreferencesGroup({title: _('Device')});
         if (!model) {
@@ -162,7 +162,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
             css_classes: ['flat'],
         });
         button.connect('clicked', () => {
-            store.clear(file);
+            store.save(file, []);
             button.sensitive = false;
         });
         return button;
@@ -172,7 +172,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
 
     _standbyPage() {
         const page = new Adw.PreferencesPage({title: _('Standby'), icon_name: 'night-light-symbolic'});
-        const records = store.load(store.STANDBY);
+        const records = store.load(STORE.STANDBY);
 
         const avg = new Adw.PreferencesGroup({
             title: _('Drain per arrangement'),
@@ -196,7 +196,7 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
         page.add(avg);
 
         const recent = new Adw.PreferencesGroup({title: _('Latest measurements')});
-        recent.set_header_suffix(this._clearButton(_('Delete measurements'), store.STANDBY));
+        recent.set_header_suffix(this._clearButton(_('Delete measurements'), STORE.STANDBY));
         const list = [...records].reverse().slice(0, 20);
         if (list.length === 0)
             recent.add(new Adw.ActionRow({title: '—'}));
@@ -221,8 +221,8 @@ export default class FrameworkPortAdvisorPrefs extends ExtensionPreferences {
             title: _('Plugging and problems'),
             description: _('Useful e.g. to show a stuck slot to support.'),
         });
-        group.set_header_suffix(this._clearButton(_('Delete history'), store.EVENTS));
-        const events = [...store.load(store.EVENTS)].reverse().slice(0, 100);
+        group.set_header_suffix(this._clearButton(_('Delete history'), STORE.EVENTS));
+        const events = [...store.load(STORE.EVENTS)].reverse().slice(0, 100);
         if (events.length === 0)
             group.add(new Adw.ActionRow({title: _('No entries yet')}));
         for (const e of events) {

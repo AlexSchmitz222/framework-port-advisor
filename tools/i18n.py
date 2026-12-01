@@ -48,7 +48,7 @@ def po_quote(s: str) -> str:
 
 def extract() -> list[dict]:
     entries: dict[tuple, dict] = {}
-    for path in sorted(EXT.glob("*.js")):
+    for path in sorted(EXT.rglob("*.js")):
         text = path.read_text()
         for m in CALL.finditer(text):
             line = text.count("\n", 0, m.start()) + 1

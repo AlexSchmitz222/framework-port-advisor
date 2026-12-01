@@ -3,9 +3,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import {matchModel, slotIds, validateModel} from '../extension/model.js';
-import {evaluate, suggestLayout} from '../extension/rules.js';
-import {detect} from '../extension/detect.js';
+import {matchModel, slotIds, validateModel} from '../extension/core/model.js';
+import {evaluate, suggestLayout} from '../extension/core/rules.js';
+import {detect} from '../extension/core/detect.js';
 import {useGerman} from './german.mjs';
 
 useGerman();
@@ -82,7 +82,7 @@ test('translation: German .po is complete', async () => {
 });
 
 test('without translation: English source strings', async () => {
-    const {setTranslator} = await import('../extension/i18n.js');
+    const {setTranslator} = await import('../extension/core/i18n.js');
     setTranslator();
     const [f] = evaluate({slots: {2: {card: 'hdmi'}}}, models[0]);
     assert.equal(f.short, 'HDMI in slot 2: no picture');
@@ -95,7 +95,7 @@ test('language override: the compiled German catalog is parsed and used', async 
     const {mkdtempSync} = await import('node:fs');
     const {tmpdir} = await import('node:os');
     const {join} = await import('node:path');
-    const {catalogTranslator, parseMo, setTranslator} = await import('../extension/i18n.js');
+    const {catalogTranslator, parseMo, setTranslator} = await import('../extension/core/i18n.js');
     // compile po/de.po into a temporary .mo with the project's own tool
     const moDir = mkdtempSync(join(tmpdir(), 'fpa-mo-'));
     execFileSync('python3', ['-c', `

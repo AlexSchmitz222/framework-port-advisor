@@ -213,23 +213,28 @@ plural rules would need an extension of `catalogTranslator()` in `extension/i18n
 
 ```
 extension/
-  extension.js   panel item, Quick Settings tile, polling, standby measurement, history
-  ui.js          presentation (layouts, top bar icons)
+  extension.js   GNOME frontend: wires adapters to the advisor, schedules updates, notifies
   prefs.js       preferences window (libadwaita)
-  sysfs.js       reads Type-C, USB, power supplies and battery from /sys
-  detect.js      detects the card in each slot                 ┐
-  rules.js       checks and layout suggestion                  │ pure ES modules,
-  model.js       model profiles: selection, validation         │ testable with node
-  standby.js     standby evaluation                            │
-  i18n.js        gettext helpers for the pure modules          ┘
-  language.js    language setting (system or override)
-  models.js      loads model profiles (bundled + ~/.config)
-  store.js       JSON store in ~/.local/state
+  core/          desktop-independent logic (plain ES modules, no GNOME/GLib imports)
+    advisor.js   one update cycle: snapshot → model → detection → rules → standby/history
+    snapshot.js  builds the sysfs snapshot through an injected file adapter
+    detect.js    detects the card in each slot
+    rules.js     checks and layout suggestion
+    model.js     model profiles: parsing, validation, selection
+    standby.js   standby evaluation
+    present.js   texts: summary, rearrangement, notification content
+    i18n.js      gettext helpers and .mo parser
+  gnome/         GNOME Shell specifics
+    platform.js  GLib adapters: file access, JSON store, clocks
+    indicators.js panel item and Quick Settings tile
+    ui.js        menu widgets (layouts, top bar icons)
+    models.js    reads model profiles from disk
+    language.js  language setting (system or override)
   models/        model profiles
   schemas/       GSettings schema
   icons/         symbolic icons
 po/              translations
-tests/           npm test
+tests/           npm test (node adapters in tests/node-platform.mjs)
 tools/
   build.sh       compile schema and translations; "pack" builds the extensions.gnome.org zip
   i18n.py        extract, update, compile and check translations
@@ -240,6 +245,14 @@ tools/
 diagnostics/     measurements (Laptop 13 AMD 7040)
 docs/            screenshots for this README
 ```
+
+**Architecture.** All logic lives in `extension/core/` and depends on nothing but three
+injected adapters: file access for sysfs (`read`, `list`, `exists`), a store for JSON lists
+(`load`, `save`) and a clock (`now`, `monotonic`). A frontend creates an `Advisor`, calls
+`update()` regularly, renders `result` when `changed` and notifies about `fresh` problems.
+`extension/gnome/` provides the GLib adapters and the GNOME Shell UI; the tests drive the
+same core with node adapters. Another desktop (e.g. a KDE Plasma widget) would only need
+its own adapters and UI.
 
 Python tools use the standard library only and need no root. They leave out serial
 numbers and USB4 ids by default (`diagnose.py --serial` includes them).

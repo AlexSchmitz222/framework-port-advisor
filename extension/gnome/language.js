@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Language selection (GJS): system language via GNOME's gettext, or an override that
-// reads the extension's own compiled catalog (see i18n.js for why).
+// reads the extension's own compiled catalog (see core/i18n.js for why).
 
 import GLib from 'gi://GLib';
 
-import {catalogTranslator, parseMo, setTranslator} from './i18n.js';
-import {listDir} from './sysfs.js';
+import {catalogTranslator, parseMo, setTranslator} from '../core/i18n.js';
+import {fs} from './platform.js';
 
 /** Source language of all strings. */
 export const SOURCE_LANGUAGE = 'en';
@@ -20,7 +20,7 @@ function catalogPath(ext, lang) {
 
 /** Languages that can be selected: the source language plus every compiled translation. */
 export function availableLanguages(ext) {
-    const translated = listDir(GLib.build_filenamev([ext.path, 'locale']))
+    const translated = fs.list(GLib.build_filenamev([ext.path, 'locale']))
         .filter(lang => lang !== SOURCE_LANGUAGE && GLib.file_test(catalogPath(ext, lang), GLib.FileTest.EXISTS))
         .sort();
     return [SOURCE_LANGUAGE, ...translated];

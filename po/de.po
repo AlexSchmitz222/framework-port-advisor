@@ -9,69 +9,301 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/detect.js:38
-msgid "Charger"
-msgstr "Netzteil"
-
-#: extension/detect.js:39 extension/prefs.js:110
-msgid "Device"
-msgstr "Gerät"
-
-#: extension/detect.js:40
-msgid "USB device"
-msgstr "USB-Gerät"
-
-#: extension/extension.js:103 extension/extension.js:136
-msgid "Ports"
-msgstr "Ports"
-
-#: extension/extension.js:116 extension/extension.js:139
-msgid "Expansion cards"
-msgstr "Erweiterungskarten"
-
-#: extension/extension.js:135
-msgid "Model not supported"
-msgstr "Modell nicht unterstützt"
-
-#: extension/extension.js:311 extension/prefs.js:108 extension/rules.js:28
+#: extension/core/advisor.js:71 extension/core/rules.js:28 extension/prefs.js:108
 msgid "unknown"
 msgstr "unbekannt"
 
-#: extension/extension.js:433
+#: extension/core/detect.js:38
+msgid "Charger"
+msgstr "Netzteil"
+
+#: extension/core/detect.js:39 extension/prefs.js:110
+msgid "Device"
+msgstr "Gerät"
+
+#: extension/core/detect.js:40
+msgid "USB device"
+msgstr "USB-Gerät"
+
+#: extension/core/model.js:18
+msgid "top left"
+msgstr "oben links"
+
+#: extension/core/model.js:18
+msgid "middle left"
+msgstr "Mitte links"
+
+#: extension/core/model.js:18
+msgid "bottom left"
+msgstr "unten links"
+
+#: extension/core/model.js:19
+msgid "top right"
+msgstr "oben rechts"
+
+#: extension/core/model.js:19
+msgid "middle right"
+msgstr "Mitte rechts"
+
+#: extension/core/model.js:19
+msgid "bottom right"
+msgstr "unten rechts"
+
+#: extension/core/present.js:32
+msgid "All good"
+msgstr "Alles optimal"
+
+#: extension/core/present.js:33
+#, c-format
+msgid "%d problem"
+msgid_plural "%d problems"
+msgstr[0] "%d Problem"
+msgstr[1] "%d Probleme"
+
+#: extension/core/present.js:39
+#, c-format
+msgid "Swap: slot %d ↔ %d"
+msgstr "Tauschen: Slot %d ↔ %d"
+
+#: extension/core/present.js:46
+#, c-format
+msgid "Better: %s"
+msgstr "Besser: %s"
+
+#: extension/core/present.js:57
 #, c-format
 msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] "(+%d weiteres)"
 msgstr[1] "(+%d weitere)"
 
-#: extension/extension.js:438
+#: extension/core/rules.js:26
+msgid "Storage"
+msgstr "Speicher"
+
+#: extension/core/rules.js:27
+msgid "Audio"
+msgstr "Audio"
+
+#: extension/core/rules.js:77
 #, c-format
-msgid "Better: %s"
-msgstr "Besser: %s"
+msgid "%d (%s)"
+msgstr "%d (%s)"
 
-#: extension/model.js:18
-msgid "top left"
-msgstr "oben links"
+#: extension/core/rules.js:80
+#, c-format
+msgid "%s or %s"
+msgstr "%s oder %s"
 
-#: extension/model.js:18
-msgid "middle left"
-msgstr "Mitte links"
+#: extension/core/rules.js:106
+msgid "Monitor"
+msgstr "Monitor"
 
-#: extension/model.js:18
-msgid "bottom left"
-msgstr "unten links"
+#: extension/core/rules.js:109
+#, c-format
+msgid "%s in slot %d: no picture"
+msgstr "%s in Slot %d: kein Bild"
 
-#: extension/model.js:19
-msgid "top right"
-msgstr "oben rechts"
+#: extension/core/rules.js:110 extension/core/rules.js:132 extension/core/rules.js:154
+#, c-format
+msgid "Slot %s"
+msgstr "Slot %s"
 
-#: extension/model.js:19
-msgid "middle right"
-msgstr "Mitte rechts"
+#: extension/core/rules.js:111
+#, c-format
+msgid "%s in slot %d (%s) gets no picture – this slot has no display output."
+msgstr "%s in Slot %d (%s) bekommt kein Bild – dieser Slot hat keine Display-Ausgabe."
 
-#: extension/model.js:19
-msgid "bottom right"
-msgstr "unten rechts"
+#: extension/core/rules.js:113
+#, c-format
+msgid "Use slot %s instead."
+msgstr "Stattdessen Slot %s verwenden."
+
+#: extension/core/rules.js:131
+#, c-format
+msgid "USB4 in slot %d: USB 3.2 only"
+msgstr "USB4 in Slot %d: nur USB 3.2"
+
+#: extension/core/rules.js:133
+#, c-format
+msgid "The USB4/Thunderbolt device in slot %d (%s) only runs at USB 3.2."
+msgstr "Das USB4-/Thunderbolt-Gerät in Slot %d (%s) läuft nur mit USB 3.2."
+
+#: extension/core/rules.js:135
+#, c-format
+msgid "For full USB4 speed use slot %s."
+msgstr "Für volle USB4-Geschwindigkeit Slot %s verwenden."
+
+#: extension/core/rules.js:153
+#, c-format
+msgid "USB-A in slot %d: higher standby drain"
+msgstr "USB-A in Slot %d: mehr Standby-Verbrauch"
+
+#: extension/core/rules.js:155
+#, c-format
+msgid "USB-A card in slot %d (%s): the retimers draw more power here, which shortens standby time."
+msgstr "USB-A-Karte in Slot %d (%s): Die Retimer verbrauchen hier mehr Strom – das verkürzt die Standby-Zeit."
+
+#: extension/core/rules.js:157
+#, c-format
+msgid "Better use slot %s."
+msgstr "Besser Slot %s verwenden."
+
+#: extension/core/rules.js:181
+#, c-format
+msgid "Slots %s want %s A – only one gets it"
+msgstr "Slot %s wollen %s A – nur einer bekommt sie"
+
+#: extension/core/rules.js:182
+#, c-format
+msgid "slot %d has it"
+msgstr "hat: Slot %d"
+
+#: extension/core/rules.js:183
+#, c-format
+msgid "Devices in slot %s want more than %s A, but only one port gets %s A (first come, first served)."
+msgstr "Geräte in Slot %s wollen mehr als %s A, aber nur ein Port bekommt %s A (wer zuerst verhandelt)."
+
+#: extension/core/rules.js:185
+msgid "Power one device externally or charge them one after another."
+msgstr "Ein Gerät mit eigener Stromversorgung betreiben oder nacheinander laden."
+
+#: extension/core/rules.js:192
+#, c-format
+msgid "Slot %d: %s A only"
+msgstr "Slot %d: nur %s A"
+
+#: extension/core/rules.js:193
+#, c-format
+msgid "slot %d has the %s A"
+msgstr "Slot %d hat die %s A"
+
+#: extension/core/rules.js:194
+#, c-format
+msgid "Slot %d is limited to %s A because slot %d already holds the %s A (device wants %d mA)."
+msgstr "Slot %d ist auf %s A begrenzt, weil Slot %d bereits die %s A belegt (Gerät möchte %d mA)."
+
+#: extension/core/rules.js:196
+#, c-format
+msgid "Unplug the device in slot %d briefly – then slot %d can negotiate %s A."
+msgstr "Gerät in Slot %d kurz abziehen – dann kann Slot %d %s A aushandeln."
+
+#: extension/core/rules.js:221
+#, c-format
+msgid "Slot %d only offers %s A"
+msgstr "Slot %d bietet nur %s A"
+
+#: extension/core/rules.js:222
+msgid "disconnect battery in BIOS"
+msgstr "Akku im BIOS trennen"
+
+#: extension/core/rules.js:222
+msgid "mainboard reset"
+msgstr "Mainboard-Reset"
+
+#: extension/core/rules.js:223
+#, c-format
+msgid "Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck."
+msgstr "Slot %d (%s) bietet nur %d mA an, obwohl kein anderer Slot den hohen Strom belegt. Vermutlich hängt der Port-Controller."
+
+#: extension/core/rules.js:226
+msgid "Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Otherwise reset the mainboard or briefly unplug the battery."
+msgstr "Den Akku im BIOS-Setup trennen – der Laptop startet wieder, sobald das Netzteil angeschlossen wird. Sonst das Mainboard zurücksetzen oder den Akku kurz abklemmen."
+
+#: extension/core/rules.js:227
+msgid "Reset the mainboard (see the manufacturer's guide) or briefly unplug the battery."
+msgstr "Das Mainboard zurücksetzen (siehe Anleitung des Herstellers) oder den Akku kurz abklemmen."
+
+#: extension/core/rules.js:240
+#, c-format
+msgid "Charger in slot %d: only %d W"
+msgstr "Netzteil in Slot %d: nur %d W"
+
+#: extension/core/rules.js:241
+msgid "check cable/charger"
+msgstr "Kabel/Netzteil prüfen"
+
+#: extension/core/rules.js:242
+#, c-format
+msgid "The charger in slot %d only delivers %d W – the laptop charges slowly or not at all."
+msgstr "Das Netzteil in Slot %d liefert nur %d W – der Laptop lädt langsam oder gar nicht."
+
+#: extension/core/rules.js:243
+#, c-format
+msgid "Use a charger with at least %d W and a cable rated for it."
+msgstr "Netzteil mit mindestens %d W und ein dafür geeignetes Kabel verwenden."
+
+#: extension/core/rules.js:257
+#, c-format
+msgid "%s in slot %d: USB 2 only"
+msgstr "%s in Slot %d: nur USB 2"
+
+#: extension/core/rules.js:258
+msgid "replug"
+msgstr "neu einstecken"
+
+#: extension/core/rules.js:259
+#, c-format
+msgid "%s in slot %d supports USB 3 but only runs at %d Mbit/s."
+msgstr "%s in Slot %d unterstützt USB 3, läuft aber nur mit %d Mbit/s."
+
+#: extension/core/rules.js:260
+msgid "Replug the card or cable (cables also flipped), or try another cable."
+msgstr "Karte bzw. Kabel neu einstecken (Kabel auch gedreht) oder ein anderes Kabel probieren."
+
+#: extension/core/standby.js:20
+msgid "charger connected"
+msgstr "Netzteil angeschlossen"
+
+#: extension/core/standby.js:21
+msgid "awake too long in between"
+msgstr "zu lange wach dazwischen"
+
+#: extension/core/standby.js:22
+msgid "battery did not drop"
+msgstr "Akku nicht gesunken"
+
+#: extension/core/standby.js:41
+#, c-format
+msgid "%s in %s"
+msgstr "%s in %s"
+
+#: extension/core/standby.js:42
+msgid "all slots empty"
+msgstr "alle Slots leer"
+
+#: extension/gnome/indicators.js:81 extension/gnome/indicators.js:114
+msgid "Ports"
+msgstr "Ports"
+
+#: extension/gnome/indicators.js:94 extension/gnome/indicators.js:117
+msgid "Expansion cards"
+msgstr "Erweiterungskarten"
+
+#: extension/gnome/indicators.js:113
+msgid "Model not supported"
+msgstr "Modell nicht unterstützt"
+
+#: extension/gnome/ui.js:66
+msgid "This model is not supported yet"
+msgstr "Dieses Modell wird noch nicht unterstützt"
+
+#: extension/gnome/ui.js:68
+msgid "A profile can be created with tools/probe.py – see the README."
+msgstr "Ein Profil lässt sich mit tools/probe.py erstellen – siehe README."
+
+#: extension/gnome/ui.js:93
+msgid "Everything is in the right place"
+msgstr "Alles optimal gesteckt"
+
+#: extension/gnome/ui.js:96
+#, c-format
+msgid "Last standby: %s"
+msgstr "Standby zuletzt: %s"
+
+#: extension/gnome/ui.js:138
+msgid "Settings"
+msgstr "Einstellungen"
 
 #: extension/prefs.js:22
 msgid "Tiles"
@@ -311,235 +543,3 @@ msgstr "Verlauf löschen"
 #: extension/prefs.js:227
 msgid "No entries yet"
 msgstr "Noch keine Einträge"
-
-#: extension/rules.js:26
-msgid "Storage"
-msgstr "Speicher"
-
-#: extension/rules.js:27
-msgid "Audio"
-msgstr "Audio"
-
-#: extension/rules.js:77
-#, c-format
-msgid "%d (%s)"
-msgstr "%d (%s)"
-
-#: extension/rules.js:80
-#, c-format
-msgid "%s or %s"
-msgstr "%s oder %s"
-
-#: extension/rules.js:106
-msgid "Monitor"
-msgstr "Monitor"
-
-#: extension/rules.js:109
-#, c-format
-msgid "%s in slot %d: no picture"
-msgstr "%s in Slot %d: kein Bild"
-
-#: extension/rules.js:110 extension/rules.js:132 extension/rules.js:154
-#, c-format
-msgid "Slot %s"
-msgstr "Slot %s"
-
-#: extension/rules.js:111
-#, c-format
-msgid "%s in slot %d (%s) gets no picture – this slot has no display output."
-msgstr "%s in Slot %d (%s) bekommt kein Bild – dieser Slot hat keine Display-Ausgabe."
-
-#: extension/rules.js:113
-#, c-format
-msgid "Use slot %s instead."
-msgstr "Stattdessen Slot %s verwenden."
-
-#: extension/rules.js:131
-#, c-format
-msgid "USB4 in slot %d: USB 3.2 only"
-msgstr "USB4 in Slot %d: nur USB 3.2"
-
-#: extension/rules.js:133
-#, c-format
-msgid "The USB4/Thunderbolt device in slot %d (%s) only runs at USB 3.2."
-msgstr "Das USB4-/Thunderbolt-Gerät in Slot %d (%s) läuft nur mit USB 3.2."
-
-#: extension/rules.js:135
-#, c-format
-msgid "For full USB4 speed use slot %s."
-msgstr "Für volle USB4-Geschwindigkeit Slot %s verwenden."
-
-#: extension/rules.js:153
-#, c-format
-msgid "USB-A in slot %d: higher standby drain"
-msgstr "USB-A in Slot %d: mehr Standby-Verbrauch"
-
-#: extension/rules.js:155
-#, c-format
-msgid "USB-A card in slot %d (%s): the retimers draw more power here, which shortens standby time."
-msgstr "USB-A-Karte in Slot %d (%s): Die Retimer verbrauchen hier mehr Strom – das verkürzt die Standby-Zeit."
-
-#: extension/rules.js:157
-#, c-format
-msgid "Better use slot %s."
-msgstr "Besser Slot %s verwenden."
-
-#: extension/rules.js:181
-#, c-format
-msgid "Slots %s want %s A – only one gets it"
-msgstr "Slot %s wollen %s A – nur einer bekommt sie"
-
-#: extension/rules.js:182
-#, c-format
-msgid "slot %d has it"
-msgstr "hat: Slot %d"
-
-#: extension/rules.js:183
-#, c-format
-msgid "Devices in slot %s want more than %s A, but only one port gets %s A (first come, first served)."
-msgstr "Geräte in Slot %s wollen mehr als %s A, aber nur ein Port bekommt %s A (wer zuerst verhandelt)."
-
-#: extension/rules.js:185
-msgid "Power one device externally or charge them one after another."
-msgstr "Ein Gerät mit eigener Stromversorgung betreiben oder nacheinander laden."
-
-#: extension/rules.js:192
-#, c-format
-msgid "Slot %d: %s A only"
-msgstr "Slot %d: nur %s A"
-
-#: extension/rules.js:193
-#, c-format
-msgid "slot %d has the %s A"
-msgstr "Slot %d hat die %s A"
-
-#: extension/rules.js:194
-#, c-format
-msgid "Slot %d is limited to %s A because slot %d already holds the %s A (device wants %d mA)."
-msgstr "Slot %d ist auf %s A begrenzt, weil Slot %d bereits die %s A belegt (Gerät möchte %d mA)."
-
-#: extension/rules.js:196
-#, c-format
-msgid "Unplug the device in slot %d briefly – then slot %d can negotiate %s A."
-msgstr "Gerät in Slot %d kurz abziehen – dann kann Slot %d %s A aushandeln."
-
-#: extension/rules.js:221
-#, c-format
-msgid "Slot %d only offers %s A"
-msgstr "Slot %d bietet nur %s A"
-
-#: extension/rules.js:222
-msgid "disconnect battery in BIOS"
-msgstr "Akku im BIOS trennen"
-
-#: extension/rules.js:222
-msgid "mainboard reset"
-msgstr "Mainboard-Reset"
-
-#: extension/rules.js:223
-#, c-format
-msgid "Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck."
-msgstr "Slot %d (%s) bietet nur %d mA an, obwohl kein anderer Slot den hohen Strom belegt. Vermutlich hängt der Port-Controller."
-
-#: extension/rules.js:226
-msgid "Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Otherwise reset the mainboard or briefly unplug the battery."
-msgstr "Den Akku im BIOS-Setup trennen – der Laptop startet wieder, sobald das Netzteil angeschlossen wird. Sonst das Mainboard zurücksetzen oder den Akku kurz abklemmen."
-
-#: extension/rules.js:227
-msgid "Reset the mainboard (see the manufacturer's guide) or briefly unplug the battery."
-msgstr "Das Mainboard zurücksetzen (siehe Anleitung des Herstellers) oder den Akku kurz abklemmen."
-
-#: extension/rules.js:240
-#, c-format
-msgid "Charger in slot %d: only %d W"
-msgstr "Netzteil in Slot %d: nur %d W"
-
-#: extension/rules.js:241
-msgid "check cable/charger"
-msgstr "Kabel/Netzteil prüfen"
-
-#: extension/rules.js:242
-#, c-format
-msgid "The charger in slot %d only delivers %d W – the laptop charges slowly or not at all."
-msgstr "Das Netzteil in Slot %d liefert nur %d W – der Laptop lädt langsam oder gar nicht."
-
-#: extension/rules.js:243
-#, c-format
-msgid "Use a charger with at least %d W and a cable rated for it."
-msgstr "Netzteil mit mindestens %d W und ein dafür geeignetes Kabel verwenden."
-
-#: extension/rules.js:257
-#, c-format
-msgid "%s in slot %d: USB 2 only"
-msgstr "%s in Slot %d: nur USB 2"
-
-#: extension/rules.js:258
-msgid "replug"
-msgstr "neu einstecken"
-
-#: extension/rules.js:259
-#, c-format
-msgid "%s in slot %d supports USB 3 but only runs at %d Mbit/s."
-msgstr "%s in Slot %d unterstützt USB 3, läuft aber nur mit %d Mbit/s."
-
-#: extension/rules.js:260
-msgid "Replug the card or cable (cables also flipped), or try another cable."
-msgstr "Karte bzw. Kabel neu einstecken (Kabel auch gedreht) oder ein anderes Kabel probieren."
-
-#: extension/standby.js:20
-msgid "charger connected"
-msgstr "Netzteil angeschlossen"
-
-#: extension/standby.js:21
-msgid "awake too long in between"
-msgstr "zu lange wach dazwischen"
-
-#: extension/standby.js:22
-msgid "battery did not drop"
-msgstr "Akku nicht gesunken"
-
-#: extension/standby.js:41
-#, c-format
-msgid "%s in %s"
-msgstr "%s in %s"
-
-#: extension/standby.js:42
-msgid "all slots empty"
-msgstr "alle Slots leer"
-
-#: extension/ui.js:66
-msgid "All good"
-msgstr "Alles optimal"
-
-#: extension/ui.js:67
-#, c-format
-msgid "%d problem"
-msgid_plural "%d problems"
-msgstr[0] "%d Problem"
-msgstr[1] "%d Probleme"
-
-#: extension/ui.js:73
-#, c-format
-msgid "Swap: slot %d ↔ %d"
-msgstr "Tauschen: Slot %d ↔ %d"
-
-#: extension/ui.js:93
-msgid "This model is not supported yet"
-msgstr "Dieses Modell wird noch nicht unterstützt"
-
-#: extension/ui.js:95
-msgid "A profile can be created with tools/probe.py – see the README."
-msgstr "Ein Profil lässt sich mit tools/probe.py erstellen – siehe README."
-
-#: extension/ui.js:120
-msgid "Everything is in the right place"
-msgstr "Alles optimal gesteckt"
-
-#: extension/ui.js:123
-#, c-format
-msgid "Last standby: %s"
-msgstr "Standby zuletzt: %s"
-
-#: extension/ui.js:165
-msgid "Settings"
-msgstr "Einstellungen"

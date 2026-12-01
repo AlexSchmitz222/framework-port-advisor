@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {evaluate as evaluateFor, suggestLayout as suggestLayoutFor} from '../extension/rules.js';
+import {evaluate as evaluateFor, suggestLayout as suggestLayoutFor} from '../extension/core/rules.js';
 import {useGerman} from './german.mjs';
 
 useGerman();

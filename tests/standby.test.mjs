@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {formatRate, latest, layoutKey, layoutLabel, measurement, reasonText, summarize} from '../extension/standby.js';
+import {formatRate, latest, layoutKey, layoutLabel, measurement, reasonText, summarize} from '../extension/core/standby.js';
 import {useGerman} from './german.mjs';
 
 useGerman();

@@ -20,7 +20,7 @@ if [ "${1:-}" = "pack" ]; then
     for f in "$EXT"/*.js; do
         case "$(basename "$f")" in extension.js|prefs.js) ;; *) extra+=("--extra-source=$(basename "$f")") ;; esac
     done
-    for d in models icons locale; do
+    for d in core gnome models icons locale; do
         extra+=("--extra-source=$d")
     done
     gnome-extensions pack "$EXT" --force --out-dir="$REPO/build" --schema="schemas/${SCHEMA#./}" "${extra[@]}"
