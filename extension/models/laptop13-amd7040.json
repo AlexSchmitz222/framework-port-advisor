@@ -26,6 +26,7 @@
     "highPowerPorts": 1
   },
   "chargerMinW": 45,
+  "biosBatteryDisconnect": true,
   "slots": {
     "1": {
       "label": "top left",

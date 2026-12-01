@@ -27,6 +27,13 @@ import * as store from './store.js';
 import {ContentRenderer, buildPanelPorts, summary, worstSeverity} from './ui.js';
 
 const NAME = 'Framework Port Advisor';
+
+/** Slot recommendations read "Better: Slot 1 · 3"; action hints ("replug") stand on their own. */
+function notificationHint(finding) {
+    if (finding.suggestSlots)
+        return format(_('Better: %s'), finding.hint);
+    return finding.hint.charAt(0).toUpperCase() + finding.hint.slice(1);
+}
 const POLL_SECONDS = 2;
 const SAVE_POINT_SECONDS = 300;     // persist the standby measuring point regularly
 const UDEV_SUBSYSTEMS = ['typec', 'usb', 'power_supply', 'thunderbolt'];
@@ -435,7 +442,7 @@ export default class FrameworkPortAdvisor extends Extension {
         source.addNotification(new MessageTray.Notification({
             source,
             title: `${first.short}${more}`,
-            body: recommend && first.hint ? format(_('Better: %s'), first.hint) : null,
+            body: recommend && first.hint ? notificationHint(first) : null,
             // Icon of the affected card; without a slot (current budget) the laptop icon.
             gicon: this.gicon(first.slot ? slots[first.slot].icon : 'fpa-laptop'),
             isTransient: true,

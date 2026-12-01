@@ -96,7 +96,7 @@ It also shows the detected model with a link to its port matrix.
 | USB-A in slot N: higher standby drain | the retimers in this slot draw more power (according to Framework) |
 | USB4 in slot N: USB 3.2 only | not active yet, see [Known limitations](#known-limitations) |
 | Slots N · M want 3 A | only one slot gets 3 A at a time (first come, first served) |
-| Slot N only offers 1.5 A | although no other slot holds the 3 A – the port controller is probably stuck; disconnecting the battery in the BIOS setup fixes it (the laptop turns back on with the charger), alternatively a mainboard reset |
+| Slot N only offers 1.5 A | although no other slot holds the 3 A – the port controller is probably stuck. Fix: disconnect the battery in the BIOS setup (the laptop turns back on with the charger; suggested where the profile sets `biosBatteryDisconnect`), otherwise a mainboard reset or briefly unplugging the battery |
 | Charger in slot N: only X W | below the model's minimum (default 45 W) |
 | Device in slot N: USB 2 only | a USB 3 device runs at ≤ 480 Mbit/s – replug, try another cable |
 
@@ -156,6 +156,7 @@ A model profile (`extension/models/<id>.json`) contains:
   "sides": {"left": [1, 2], "right": [3, 4]},          // slot positions, top to bottom as in Framework's figure
   "current": {"defaultMa": 1500, "highMa": 3000, "highPowerPorts": 1},
   "chargerMinW": 45,
+  "biosBatteryDisconnect": true,                       // optional: BIOS battery disconnect fixes stuck ports
   "slots": {
     "1": {
       "label": "top left",

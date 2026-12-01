@@ -419,58 +419,66 @@ msgstr ""
 msgid "Unplug the device in slot %d briefly – then slot %d can negotiate %s A."
 msgstr ""
 
-#: extension/rules.js:220
+#: extension/rules.js:221
 #, c-format
 msgid "Slot %d only offers %s A"
 msgstr ""
 
-#: extension/rules.js:221
+#: extension/rules.js:222
 msgid "disconnect battery in BIOS"
 msgstr ""
 
 #: extension/rules.js:222
+msgid "mainboard reset"
+msgstr ""
+
+#: extension/rules.js:223
 #, c-format
 msgid "Slot %d (%s) only offers %d mA although no other slot holds the high current. The port controller is probably stuck."
 msgstr ""
 
-#: extension/rules.js:224
-msgid "Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Alternatively reset the mainboard (see Framework's guide)."
+#: extension/rules.js:226
+msgid "Disconnect the battery in the BIOS setup – the laptop turns back on when the charger is connected. Otherwise reset the mainboard or briefly unplug the battery."
 msgstr ""
 
-#: extension/rules.js:237
-#, c-format
-msgid "Charger in slot %d: only %d W"
-msgstr ""
-
-#: extension/rules.js:238
-msgid "check cable/charger"
-msgstr ""
-
-#: extension/rules.js:239
-#, c-format
-msgid "The charger in slot %d only delivers %d W – the laptop charges slowly or not at all."
+#: extension/rules.js:227
+msgid "Reset the mainboard (see the manufacturer's guide) or briefly unplug the battery."
 msgstr ""
 
 #: extension/rules.js:240
 #, c-format
+msgid "Charger in slot %d: only %d W"
+msgstr ""
+
+#: extension/rules.js:241
+msgid "check cable/charger"
+msgstr ""
+
+#: extension/rules.js:242
+#, c-format
+msgid "The charger in slot %d only delivers %d W – the laptop charges slowly or not at all."
+msgstr ""
+
+#: extension/rules.js:243
+#, c-format
 msgid "Use a charger with at least %d W and a cable rated for it."
 msgstr ""
 
-#: extension/rules.js:254
+#: extension/rules.js:257
 #, c-format
 msgid "%s in slot %d: USB 2 only"
 msgstr ""
 
-#: extension/rules.js:255
+#: extension/rules.js:258
 msgid "replug"
 msgstr ""
 
-#: extension/rules.js:256
+#: extension/rules.js:259
 #, c-format
 msgid "%s in slot %d supports USB 3 but only runs at %d Mbit/s."
 msgstr ""
 
-#: extension/rules.js:257
+#: extension/rules.js:260
 msgid "Replug the card or cable (cables also flipped), or try another cable."
 msgstr ""
 

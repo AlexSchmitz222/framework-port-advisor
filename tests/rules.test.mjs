@@ -117,3 +117,15 @@ test('recommendation separates slots with a middle dot', () => {
     const [f] = evaluate(state({2: {card: 'hdmi'}}));
     assert.equal(f.hint, 'Slot 1 · 3 · 4');
 });
+
+test('stuck port: BIOS advice only where the profile confirms it, battery unplug always as fallback', () => {
+    const st = state({4: {card: null, device: {offeredMa: 1500}}});
+    const [withBios] = evaluate(st);
+    assert.equal(withBios.hint, 'Akku im BIOS trennen');
+    assert.match(withBios.suggestion, /BIOS-Setup.*Akku kurz abklemmen/);
+    const generic = {...M, biosBatteryDisconnect: undefined};
+    const [without] = evaluateFor(st, generic);
+    assert.equal(without.hint, 'Mainboard-Reset');
+    assert.doesNotMatch(without.suggestion, /BIOS/);
+    assert.match(without.suggestion, /Akku kurz abklemmen/);
+});

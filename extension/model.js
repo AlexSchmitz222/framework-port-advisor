@@ -45,6 +45,8 @@ export function validateModel(m) {
     const ids = slotIds(m);
     const sides = [...(m.sides?.left ?? []), ...(m.sides?.right ?? [])].sort((a, b) => a - b);
     need(JSON.stringify(sides) === JSON.stringify(ids), 'sides.left + sides.right must contain exactly all slots');
+    need(m.biosBatteryDisconnect === undefined || typeof m.biosBatteryDisconnect === 'boolean',
+        'biosBatteryDisconnect must be true or false');
     need(m.current?.defaultMa > 0 && m.current?.highMa > 0 && m.current?.highPowerPorts >= 0,
         'current {defaultMa, highMa, highPowerPorts} incomplete');
     const ports = new Set();
