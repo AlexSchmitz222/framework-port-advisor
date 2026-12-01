@@ -27,6 +27,7 @@ import * as store from './store.js';
 import {ContentRenderer, buildPanelPorts, summary, worstSeverity} from './ui.js';
 
 const NAME = 'Framework Port Advisor';
+const PREFS_APP_ID = 'org.gnome.Shell.Extensions';   // the service that shows extension preferences
 
 /** Slot recommendations read "Better: Slot 1 · 3"; action hints ("replug") stand on their own. */
 function notificationHint(finding) {
@@ -259,6 +260,20 @@ export default class FrameworkPortAdvisor extends Extension {
         this._standby = null;
         this._gicons = null;
         setTranslator();
+    }
+
+    /**
+     * Opens the preferences – or raises them if they are already open. GNOME only asks the
+     * preferences service via D-Bus, which may not raise its own window (focus-stealing
+     * prevention); the shell may.
+     */
+    openPreferences() {
+        const open = global.display.list_all_windows()
+            .find(w => w.get_wm_class() === PREFS_APP_ID && w.get_title() === this.metadata.name);
+        if (open)
+            Main.activateWindow(open);
+        else
+            super.openPreferences();
     }
 
     gicon(name) {

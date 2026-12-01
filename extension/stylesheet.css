@@ -41,11 +41,6 @@
 }
 
 /* Style "dots": neutral icons, small dot below */
-.fpa-panel-dots .fpa-panel-divider {
-    background-color: transparent;
-    width: 2px;
-}
-
 .fpa-panel-cell {
     spacing: 2px;
 }
