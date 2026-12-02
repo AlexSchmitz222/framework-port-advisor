@@ -4,7 +4,7 @@
 # Builds, tests, installs and releases the extension.
 #
 #   tools/build.sh           compile schema and translations in place (for a symlinked dev install)
-#   tools/build.sh test      run all tests: core (node), lint, translations, GNOME adapter (gjs),
+#   tools/build.sh test      run all tests: core (node), lint, conventions, translations, GNOME adapter (gjs),
 #                            Python tests (tests/test_*.py) if there are any
 #   tools/build.sh pack      build dist/<uuid>.shell-extension.zip and check its contents
 #   tools/build.sh install   test, pack and install for this user (replaces a dev symlink)
@@ -45,6 +45,7 @@ run_tests() {
     compile
     node --test tests/
     npm run --silent lint
+    python3 tools/check_conventions.py
     python3 tools/i18n.py check
     if compgen -G 'tests/test_*.py' >/dev/null; then
         python3 -m unittest discover -q -s tests
