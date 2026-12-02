@@ -9,7 +9,7 @@
 
 Uses xgettext/msgmerge/msgfmt when installed (package "gettext"); otherwise a small
 built-in implementation that covers what this project uses: _('…'), N_('…') and
-ngettext('…', '…', n) with single-quoted strings, plus "// Translators:" comments.
+ngettext('…', '…', n) with single-quoted strings (also joined with +), plus "// Translators:" comments.
 Standard library only.
 """
 
@@ -30,12 +30,15 @@ PO_DIR = ROOT / "po"
 DOMAIN = json.loads((EXT / "metadata.json").read_text())["gettext-domain"]
 POT = PO_DIR / f"{DOMAIN}.pot"
 
-STRING = r"'((?:[^'\\]|\\.)*)'"
+# A single-quoted string, or several joined with + (split over lines, like xgettext allows)
+STRING = r"('(?:[^'\\]|\\.)*'(?:\s*\+\s*'(?:[^'\\]|\\.)*')*)"
 CALL = re.compile(rf"\b(?:(N_|_)\(\s*{STRING}\s*\)|ngettext\(\s*{STRING}\s*,\s*{STRING})", re.S)
+PART = re.compile(r"'((?:[^'\\]|\\.)*)'")
 
 
 def unescape(s: str) -> str:
-    return ast.literal_eval(f"'{s}'")
+    """Value of a matched STRING: the parts' contents joined."""
+    return "".join(ast.literal_eval(f"'{part}'") for part in PART.findall(s))
 
 
 def po_quote(s: str) -> str:
@@ -71,7 +74,7 @@ def write_pot(entries: list[dict]) -> None:
     PO_DIR.mkdir(exist_ok=True)
     out = [
         f"# Translation template for {DOMAIN}.",
-        "# This file is distributed under the same license as the framework-port-advisor package.",
+        f"# This file is distributed under the same license as the {DOMAIN.split('@')[0]} package.",
         'msgid ""', 'msgstr ""',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
         '"Content-Transfer-Encoding: 8bit\\n"', "",

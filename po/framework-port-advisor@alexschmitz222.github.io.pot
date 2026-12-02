@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension/core/advisor.js:71 extension/core/rules.js:28 extension/prefs.js:108
+#: extension/core/advisor.js:71 extension/core/rules.js:28 extension/gnome/prefsUi.js:114
 msgid "unknown"
 msgstr ""
 
@@ -13,7 +13,7 @@ msgstr ""
 msgid "Charger"
 msgstr ""
 
-#: extension/core/detect.js:39 extension/prefs.js:110
+#: extension/core/detect.js:39 extension/gnome/prefsUi.js:116
 msgid "Device"
 msgstr ""
 
@@ -280,6 +280,245 @@ msgstr ""
 msgid "Model not supported"
 msgstr ""
 
+#: extension/gnome/prefsUi.js:21
+msgid "Tiles"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:22
+msgid "Laptop sketch"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:23
+msgid "Compact list"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:26
+msgid "Plain"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:27
+msgid "Status dots"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:28
+msgid "Pill"
+msgstr ""
+
+#. Translators: date/time format for history and standby entries, see GLib.DateTime.format()
+#: extension/gnome/prefsUi.js:38
+#, c-format
+msgid "%b %d, %H:%M"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:46
+#, c-format
+msgid "Slot %d: %s"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:48
+#, c-format
+msgid "Slot %d: %s removed"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:50
+#, c-format
+msgid "Slot %d: %s plugged in"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:51
+#, c-format
+msgid "Slot %d: %s → %s"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:77
+msgid "General"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:80
+msgid "Appearance"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:81
+msgid "System language"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:83
+msgid "Language"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:84
+msgid "Applies to the menu immediately and to this window when reopened"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:85
+msgid "Layout"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:85
+msgid "Arrangement of the slots in the menu"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:86
+msgid "Slots in the top bar"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:87
+msgid "Card icons of all slots instead of the laptop icon"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:88
+msgid "Top bar style"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:89
+msgid "How the slots look in the top bar"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:92
+msgid "Quick Settings tile"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:93
+msgid "Additional \"Ports\" tile next to Wi-Fi and Bluetooth, highlighted when there is a problem"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:96
+msgid "Hints"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:97
+msgid "Recommendations"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:98
+msgid "Suggest a better slot, e.g. \"→ Slot 1 · 3 · 4\""
+msgstr ""
+
+#: extension/gnome/prefsUi.js:99
+msgid "Suggest rearranging"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:100
+msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
+msgstr ""
+
+#: extension/gnome/prefsUi.js:103
+msgid "Report stuck ports"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:104
+msgid "Warn when a slot offers less current without reason – usually fixed by disconnecting the battery in the BIOS. Always kept in the history."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:105
+msgid "Notifications"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:106
+msgid "Notify when plugging in causes a new problem"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:118
+msgid "There is no profile for this model yet, so the extension gives no advice."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:119
+msgid "Not supported"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:121 extension/gnome/prefsUi.js:130
+msgid "Own profile"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:122
+#, c-format
+msgid "Create it with tools/probe.py and place it in %s (see the README)."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:130
+msgid "Bundled profile"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:131
+#, c-format
+msgid "%d slot"
+msgid_plural "%d slots"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extension/gnome/prefsUi.js:135
+msgid "Framework's port matrix"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:136
+#, c-format
+msgid "As of %s"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:138
+msgid "Open"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:180
+msgid "Standby"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:184
+msgid "Drain per arrangement"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:185
+msgid "Measured automatically during every standby on battery (at least 15 minutes)."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:190
+msgid "No measurements yet"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:191
+msgid "Just suspend the laptop as usual."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:197
+#, c-format
+msgid "%d measurement"
+msgid_plural "%d measurements"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extension/gnome/prefsUi.js:204
+msgid "Latest measurements"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:205
+msgid "Delete measurements"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:213
+#, c-format
+msgid "not counted: %s"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:225
+msgid "History"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:227
+msgid "Plugging and problems"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:228
+msgid "Useful e.g. to show a stuck slot to support."
+msgstr ""
+
+#: extension/gnome/prefsUi.js:230
+msgid "Delete history"
+msgstr ""
+
+#: extension/gnome/prefsUi.js:233
+msgid "No entries yet"
+msgstr ""
+
 #: extension/gnome/ui.js:66
 msgid "This model is not supported yet"
 msgstr ""
@@ -299,243 +538,4 @@ msgstr ""
 
 #: extension/gnome/ui.js:138
 msgid "Settings"
-msgstr ""
-
-#: extension/prefs.js:22
-msgid "Tiles"
-msgstr ""
-
-#: extension/prefs.js:23
-msgid "Laptop sketch"
-msgstr ""
-
-#: extension/prefs.js:24
-msgid "Compact list"
-msgstr ""
-
-#: extension/prefs.js:27
-msgid "Plain"
-msgstr ""
-
-#: extension/prefs.js:28
-msgid "Status dots"
-msgstr ""
-
-#: extension/prefs.js:29
-msgid "Pill"
-msgstr ""
-
-#. Translators: date/time format for history and standby entries, see GLib.DateTime.format()
-#: extension/prefs.js:39
-#, c-format
-msgid "%b %d, %H:%M"
-msgstr ""
-
-#: extension/prefs.js:47
-#, c-format
-msgid "Slot %d: %s"
-msgstr ""
-
-#: extension/prefs.js:49
-#, c-format
-msgid "Slot %d: %s removed"
-msgstr ""
-
-#: extension/prefs.js:51
-#, c-format
-msgid "Slot %d: %s plugged in"
-msgstr ""
-
-#: extension/prefs.js:52
-#, c-format
-msgid "Slot %d: %s → %s"
-msgstr ""
-
-#: extension/prefs.js:71
-msgid "General"
-msgstr ""
-
-#: extension/prefs.js:74
-msgid "Appearance"
-msgstr ""
-
-#: extension/prefs.js:75
-msgid "System language"
-msgstr ""
-
-#: extension/prefs.js:77
-msgid "Language"
-msgstr ""
-
-#: extension/prefs.js:78
-msgid "Applies to the menu immediately and to this window when reopened"
-msgstr ""
-
-#: extension/prefs.js:79
-msgid "Layout"
-msgstr ""
-
-#: extension/prefs.js:79
-msgid "Arrangement of the slots in the menu"
-msgstr ""
-
-#: extension/prefs.js:80
-msgid "Slots in the top bar"
-msgstr ""
-
-#: extension/prefs.js:81
-msgid "Card icons of all slots instead of the laptop icon"
-msgstr ""
-
-#: extension/prefs.js:82
-msgid "Top bar style"
-msgstr ""
-
-#: extension/prefs.js:83
-msgid "How the slots look in the top bar"
-msgstr ""
-
-#: extension/prefs.js:86
-msgid "Quick Settings tile"
-msgstr ""
-
-#: extension/prefs.js:87
-msgid "Additional \"Ports\" tile next to Wi-Fi and Bluetooth, highlighted when there is a problem"
-msgstr ""
-
-#: extension/prefs.js:90
-msgid "Hints"
-msgstr ""
-
-#: extension/prefs.js:91
-msgid "Recommendations"
-msgstr ""
-
-#: extension/prefs.js:92
-msgid "Suggest a better slot, e.g. \"→ Slot 1 · 3 · 4\""
-msgstr ""
-
-#: extension/prefs.js:93
-msgid "Suggest rearranging"
-msgstr ""
-
-#: extension/prefs.js:94
-msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
-msgstr ""
-
-#: extension/prefs.js:97
-msgid "Report stuck ports"
-msgstr ""
-
-#: extension/prefs.js:98
-msgid "Warn when a slot offers less current without reason – usually fixed by disconnecting the battery in the BIOS. Always kept in the history."
-msgstr ""
-
-#: extension/prefs.js:99
-msgid "Notifications"
-msgstr ""
-
-#: extension/prefs.js:100
-msgid "Notify when plugging in causes a new problem"
-msgstr ""
-
-#: extension/prefs.js:112
-msgid "There is no profile for this model yet, so the extension gives no advice."
-msgstr ""
-
-#: extension/prefs.js:113
-msgid "Not supported"
-msgstr ""
-
-#: extension/prefs.js:115 extension/prefs.js:124
-msgid "Own profile"
-msgstr ""
-
-#: extension/prefs.js:116
-#, c-format
-msgid "Create it with tools/probe.py and place it in %s (see the README)."
-msgstr ""
-
-#: extension/prefs.js:124
-msgid "Bundled profile"
-msgstr ""
-
-#: extension/prefs.js:125
-#, c-format
-msgid "%d slot"
-msgid_plural "%d slots"
-msgstr[0] ""
-msgstr[1] ""
-
-#: extension/prefs.js:129
-msgid "Framework's port matrix"
-msgstr ""
-
-#: extension/prefs.js:130
-#, c-format
-msgid "As of %s"
-msgstr ""
-
-#: extension/prefs.js:132
-msgid "Open"
-msgstr ""
-
-#: extension/prefs.js:174
-msgid "Standby"
-msgstr ""
-
-#: extension/prefs.js:178
-msgid "Drain per arrangement"
-msgstr ""
-
-#: extension/prefs.js:179
-msgid "Measured automatically during every standby on battery (at least 15 minutes)."
-msgstr ""
-
-#: extension/prefs.js:184
-msgid "No measurements yet"
-msgstr ""
-
-#: extension/prefs.js:185
-msgid "Just suspend the laptop as usual."
-msgstr ""
-
-#: extension/prefs.js:191
-#, c-format
-msgid "%d measurement"
-msgid_plural "%d measurements"
-msgstr[0] ""
-msgstr[1] ""
-
-#: extension/prefs.js:198
-msgid "Latest measurements"
-msgstr ""
-
-#: extension/prefs.js:199
-msgid "Delete measurements"
-msgstr ""
-
-#: extension/prefs.js:207
-#, c-format
-msgid "not counted: %s"
-msgstr ""
-
-#: extension/prefs.js:219
-msgid "History"
-msgstr ""
-
-#: extension/prefs.js:221
-msgid "Plugging and problems"
-msgstr ""
-
-#: extension/prefs.js:222
-msgid "Useful e.g. to show a stuck slot to support."
-msgstr ""
-
-#: extension/prefs.js:224
-msgid "Delete history"
-msgstr ""
-
-#: extension/prefs.js:227
-msgid "No entries yet"
 msgstr ""
