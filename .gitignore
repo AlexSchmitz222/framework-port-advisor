@@ -1,26 +1,8 @@
-# Python
-__pycache__/
-*.py[cod]
-
-# GNOME-Shell-Extension: Build-Artefakte
+dist/
 *.zip
-*.shell-extension.zip
-# ...except committed release packages (tools/build.sh release)
 !releases/*.zip
 extension/schemas/gschemas.compiled
-
-# Editor / OS
-.vscode/
-.idea/
-*.swp
-*~
-.DS_Store
-
-# Compiled translations (built by tools/i18n.py compile / tools/build.sh)
 extension/locale/
-
-# Node (ESLint)
 node_modules/
-
-# Build output
-build/
+__pycache__/
+*.py[cod]

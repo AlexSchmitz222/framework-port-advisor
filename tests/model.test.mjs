@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Tests for model profiles (extension/model.js) and model-independent rules/detection.
 import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {matchModel, slotIds, validateModel} from '../extension/core/model.js';
@@ -77,7 +78,7 @@ test('6-slot model: detection via typecPort/usbRootPorts', () => {
 
 test('translation: German .po is complete', async () => {
     const {execFileSync} = await import('node:child_process');
-    const out = execFileSync('python3', [new URL('../tools/i18n.py', import.meta.url).pathname, 'check'], {encoding: 'utf8'});
+    const out = execFileSync('python3', [fileURLToPath(new URL('../tools/i18n.py', import.meta.url)), 'check'], {encoding: 'utf8'});
     assert.equal(out.trim(), '');
 });
 
@@ -99,9 +100,9 @@ test('language override: the compiled German catalog is parsed and used', async 
     // compile po/de.po into a temporary .mo with the project's own tool
     const moDir = mkdtempSync(join(tmpdir(), 'fpa-mo-'));
     execFileSync('python3', ['-c', `
-import sys; sys.path.insert(0, ${JSON.stringify(new URL('../tools', import.meta.url).pathname)})
+import sys; sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL('../tools', import.meta.url)))})
 import i18n; from pathlib import Path
-po = Path(${JSON.stringify(new URL('../po/de.po', import.meta.url).pathname)})
+po = Path(${JSON.stringify(fileURLToPath(new URL('../po/de.po', import.meta.url)))})
 i18n.write_mo(Path(${JSON.stringify(moDir)}) / 'de.mo', 'Plural-Forms: nplurals=2; plural=(n != 1);\\n', i18n.parse_po(po)[1])
 `]);
     const catalog = parseMo(new Uint8Array(readFileSync(join(moDir, 'de.mo'))));

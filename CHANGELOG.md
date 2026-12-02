@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.4.1] - 2026-12-02
+
+### Changed
+
+- The preferences window content moved to `extension/gnome/prefsUi.js`, so it can be
+  tested without GNOME Shell. No visible change.
+- `tools/build.sh` gained the modes `test` and `install`; packages are built in `dist/`
+  and checked for missing or unexpected files.
+
+### Fixed
+
+- Tests failed when the repository path contained spaces.
+
+## [0.4.0] - 2026-12-01
+
+### Added
+
+- English source strings with a German translation; the language can be chosen in the
+  preferences, independent of the system language.
+- Setting to turn off the stuck-port warning; stuck ports stay in the history anyway.
+- Advice to disconnect the battery in the BIOS for stuck ports, based on the model profile.
+- Release packages in `releases/` (`tools/build.sh release`).
+
+### Changed
+
+- Desktop-independent core (`extension/core/`) separated from the GNOME frontend
+  (`extension/gnome/`).
+- The profile format also covers laptops without expansion cards.
+- Status dots style: only slots with a dot shift up; divider in all top bar styles,
+  dot for empty slots.
+- Opening the preferences again raises the open window.
+- License: GPL-2.0-or-later.
+
+## [0.3.0] - 2026-11-28
+
+### Changed
+
+- Model profiles instead of a built-in Laptop 13 (AMD 7040).
+
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- New design: tiles, top bar mode, preferences, own symbolic icons.
+- Standby measurement, history, more checks, Quick Settings tile.
+- Optional rearrangement suggestion.
+
+## [0.1.0] - 2026-11-28
+
+### Added
+
+- First GNOME Shell extension: card detection, panel menu, notifications.
+- Diagnosis and probe tools, rule table.
+
+[0.4.1]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/AlexSchmitz222/framework-port-advisor/releases/tag/v0.4.0

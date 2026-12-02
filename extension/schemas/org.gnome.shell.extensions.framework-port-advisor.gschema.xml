@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <schemalist>
   <enum id="org.gnome.shell.extensions.framework-port-advisor.Layout">
     <value nick="laptop" value="0"/>

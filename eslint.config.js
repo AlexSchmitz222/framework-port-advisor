@@ -18,7 +18,7 @@ const gjsGlobals = {
 };
 
 export default [
-    {ignores: ['node_modules/', 'build/', 'diagnostics/', 'docs/']},
+    {ignores: ['node_modules/', 'dist/', 'diagnostics/', 'docs/']},
     js.configs.recommended,
     {
         files: ['**/*.js', '**/*.mjs'],

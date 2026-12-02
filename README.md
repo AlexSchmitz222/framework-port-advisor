@@ -46,7 +46,7 @@ Ready-made packages are in [`releases/`](releases/) – take the newest
 `framework-port-advisor@alexschmitz222.github.io-v<version>.shell-extension.zip`:
 
 ```sh
-gnome-extensions install --force releases/framework-port-advisor@alexschmitz222.github.io-v0.4.0.shell-extension.zip
+gnome-extensions install --force releases/framework-port-advisor@alexschmitz222.github.io-v0.4.1.shell-extension.zip
 ```
 
 This installs the extension for your user under
@@ -74,6 +74,9 @@ ln -s "$PWD/extension" ~/.local/share/gnome-shell/extensions/framework-port-advi
 `tools/build.sh` compiles the settings schema and the translations; the symlink makes code
 changes take effect at the next login. After updating (`git pull`), run `tools/build.sh`
 again and log out and in.
+
+To install the current source as a proper package instead (tests run first, a development
+symlink is replaced), run `tools/build.sh install`.
 
 ## Usage
 
@@ -225,14 +228,14 @@ language setting once compiled.
 The language setting does not change GNOME's locale: for a language other than the
 system one the extension reads its own compiled catalog (`extension/locale/<lang>/…mo`).
 Plural forms use the "n != 1" rule, which fits English and German; languages with other
-plural rules would need an extension of `catalogTranslator()` in `extension/i18n.js`.
+plural rules would need an extension of `catalogTranslator()` in `extension/core/i18n.js`.
 
 ## Development
 
 ```
 extension/
   extension.js   GNOME frontend: wires adapters to the advisor, schedules updates, notifies
-  prefs.js       preferences window (libadwaita)
+  prefs.js       preferences entry point (content in gnome/prefsUi.js)
   core/          desktop-independent logic (plain ES modules, no GNOME/GLib imports)
     advisor.js   one update cycle: snapshot → model → detection → rules → standby/history
     snapshot.js  builds the sysfs snapshot through an injected file adapter
@@ -248,13 +251,15 @@ extension/
     ui.js        menu widgets (layouts, top bar icons)
     models.js    reads model profiles from disk
     language.js  language setting (system or override)
+    prefsUi.js   preferences window (libadwaita)
   models/        model profiles
   schemas/       GSettings schema
   icons/         symbolic icons
 po/              translations
-tests/           npm test (node adapters in tests/node-platform.mjs)
+tests/           core tests for node (node adapters in tests/node-platform.mjs)
+  gnome/         gjs tests (preferences smoke test)
 tools/
-  build.sh       compile schema and translations; "pack" builds the extensions.gnome.org zip
+  build.sh       compile, test, pack, install and release (see below)
   i18n.py        extract, update, compile and check translations
   diagnose.py    snapshot of Type-C, USB4, USB controllers and devices
   probe.py       guided slot test → model profile draft
@@ -275,21 +280,23 @@ its own adapters and UI.
 Python tools use the standard library only and need no root. They leave out serial
 numbers and USB4 ids by default (`diagnose.py --serial` includes them).
 
-**Tests and lint** (Node.js, development only):
+**Build script** (`tools/build.sh`):
 
 ```sh
-npm install
-npm test
-npm run lint
+tools/build.sh           # compile schema and translations in place (symlinked dev install)
+tools/build.sh test      # core tests (node), ESLint, translation check, gjs tests
+tools/build.sh pack      # dist/<uuid>.shell-extension.zip, checked for missing or extra files
+tools/build.sh install   # test + pack + install for this user
+tools/build.sh release   # test + pack + releases/<uuid>-v<version>.shell-extension.zip
 ```
 
-ESLint follows the [GJS style guide](https://gjs.guide/guides/gjs/style-guide.html).
+The tests need Node.js (development only): run `npm install` once. ESLint follows the
+[GJS style guide](https://gjs.guide/guides/gjs/style-guide.html).
 
-**Package**: `tools/build.sh pack` creates `build/<uuid>.shell-extension.zip` with only
-the files the extension needs. `tools/build.sh release` additionally copies it to
-`releases/<uuid>-v<version>.shell-extension.zip` (version from `version-name` in
-`extension/metadata.json`); it refuses to overwrite an existing release, so raise the
-version first. Release packages are committed.
+**Release**: raise `version-name` in `extension/metadata.json`, add a section to
+`CHANGELOG.md`, run `tools/build.sh release` (it refuses to overwrite an existing release
+and needs the CHANGELOG section), commit as `Release <version>` and tag `v<version>`.
+Release packages are committed.
 
 **Preview without replugging** – starts an invisible GNOME Shell with its own session
 bus, settings, state directory and a fake `/sys`; your own session is not touched:

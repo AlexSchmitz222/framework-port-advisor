@@ -3,6 +3,7 @@
 // End-to-end tests of the desktop-independent core: fake sysfs trees (tools/fake_sysfs.py)
 // → Advisor (extension/core/advisor.js) with node adapters instead of GLib.
 import {test} from 'node:test';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ import {useGerman} from './german.mjs';
 
 useGerman();
 
-const FAKE = new URL('../tools/fake_sysfs.py', import.meta.url).pathname;
+const FAKE = fileURLToPath(new URL('../tools/fake_sysfs.py', import.meta.url));
 const MODELS = new URL('../extension/models/', import.meta.url);
 const {models} = parseModels(readdirSync(MODELS).filter(f => f.endsWith('.json'))
     .map(f => ({path: f, origin: ORIGIN_BUNDLED, text: readFileSync(new URL(f, MODELS), 'utf8')})));
