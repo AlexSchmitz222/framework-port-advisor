@@ -4,7 +4,8 @@
 # Builds, tests, installs and releases the extension.
 #
 #   tools/build.sh           compile schema and translations in place (for a symlinked dev install)
-#   tools/build.sh test      run all tests: core (node), lint, translations, GNOME adapter (gjs)
+#   tools/build.sh test      run all tests: core (node), lint, translations, GNOME adapter (gjs),
+#                            Python tests (tests/test_*.py) if there are any
 #   tools/build.sh pack      build dist/<uuid>.shell-extension.zip and check its contents
 #   tools/build.sh install   test, pack and install for this user (replaces a dev symlink)
 #   tools/build.sh release   test, pack and copy to releases/<uuid>-v<version>.shell-extension.zip;
@@ -45,6 +46,9 @@ run_tests() {
     node --test tests/
     npm run --silent lint
     python3 tools/i18n.py check
+    if compgen -G 'tests/test_*.py' >/dev/null; then
+        python3 -m unittest discover -q -s tests
+    fi
     # gjs tests that need their own session bus start it themselves (dbus-run-session)
     local t
     for t in tests/gnome/*.js; do
@@ -57,6 +61,7 @@ run_tests() {
 pack() {
     echo "→ Pack $UUID $VERSION"
     compile
+    find extension -name __pycache__ -type d -prune -exec rm -rf {} +
     mkdir -p dist
     # extension.js, prefs.js, metadata.json and stylesheet.css are packed anyway;
     # everything else in extension/ needs --extra-source. GNOME 45+ compiles schemas itself.

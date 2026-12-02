@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Builds the preferences window without showing it, in English and in German, and checks
-// the titles of its pages and groups. Run via tools/build.sh test, or:
+// Builds the preferences window without showing it, in English and (if the extension has a
+// language setting) in German, and checks the titles of its pages and groups. Run via tools/build.sh test, or:
 //   GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR=extension/schemas gjs -m tests/gnome/prefs_smoke.js
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -20,9 +20,11 @@ const ext = {path, metadata, gettext: s => s, ngettext: (s, p, n) => n === 1 ? s
 
 Adw.init();
 const settings = new Gio.Settings({schema_id: metadata['settings-schema']});
+const hasLanguage = settings.settings_schema.has_key('language');
 
 function titles(language) {
-    settings.set_string('language', language);
+    if (hasLanguage)
+        settings.set_string('language', language);
     const window = new Adw.PreferencesWindow();
     buildPreferences(window, settings, ext);
     const found = [];
@@ -41,8 +43,12 @@ function titles(language) {
 const english = titles('');
 if (english !== EXPECTED)
     throw new Error(`unexpected titles: ${english}`);
-// German needs the compiled catalog in extension/locale/ (tools/build.sh compiles it)
-const german = titles('de');
-if (german === english)
-    throw new Error('German catalog not applied');
-print(`OK: ${english}\n    ${german}`);
+if (hasLanguage) {
+    // German needs the compiled catalog in extension/locale/ (tools/build.sh compiles it)
+    const german = titles('de');
+    if (german === english)
+        throw new Error('German catalog not applied');
+    print(`OK: ${english}\n    ${german}`);
+} else {
+    print(`OK: ${english} (no language setting)`);
+}
