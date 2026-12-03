@@ -239,11 +239,13 @@ def sync() -> int:
         source, target = template / name, ROOT / name
         text = source.read_text()
         old = target.read_text() if target.is_file() else None
+        kept_expected = False
         if old is not None:
             if name == "tools/build.sh" and (hook := HOOKS.search(old)):
                 text = HOOKS.sub(lambda _: hook.group(0), text, count=1)
             if name == "tests/gnome/prefs_smoke.js" and (line := EXPECTED.search(old)):
                 text = EXPECTED.sub(lambda _: line.group(0), text, count=1)
+                kept_expected = True
         license_ = (header_license(old) if old else None) or default_license
         if license_:
             text = with_license(text, license_)
@@ -253,7 +255,7 @@ def sync() -> int:
         target.write_text(text)
         target.chmod(source.stat().st_mode & 0o777)
         print(f"  updated {name}" if old is not None else f"  added {name}")
-        if name == "tests/gnome/prefs_smoke.js" and old is None:
+        if name == "tests/gnome/prefs_smoke.js" and not kept_expected:
             print("    set its EXPECTED line to this project's page and group titles")
     return 0
 
