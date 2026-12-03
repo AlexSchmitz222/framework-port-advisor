@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-03
+
+### Changed
+
+- Long names (e.g. "Logitech MX Vertical Advanced Ergonomic Mouse") wrap onto several
+  lines instead of widening the menu. In the tiles and laptop layouts both sides grow
+  together, so all slot fields keep the same width.
+
+### Fixed
+
+- USB devices behind a card no longer get a `?` – their name comes from the device itself.
+
 ## [0.4.1] - 2026-12-02
 
 ### Changed
@@ -58,5 +70,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First GNOME Shell extension: card detection, panel menu, notifications.
 - Diagnosis and probe tools, rule table.
 
+[0.4.2]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/AlexSchmitz222/framework-port-advisor/releases/tag/v0.4.0

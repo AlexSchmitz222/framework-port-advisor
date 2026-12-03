@@ -4,6 +4,7 @@
 // they display comes from core/present.js.
 
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -28,6 +29,52 @@ export function label(text, styleClass, {wrap = false, expand = false} = {}) {
         l.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
     return l;
 }
+
+/**
+ * Row of three: left side, body, right side. Both sides get the same width (the wider one's),
+ * the body keeps its natural width in the middle – so the laptop sketch stays centred.
+ */
+const EqualSidesLayout = GObject.registerClass(
+class EqualSidesLayout extends Clutter.LayoutManager {
+    _sides(container, forHeight) {
+        const [left, body, right] = container.get_children();
+        const [lMin, lNat] = left.get_preferred_width(forHeight);
+        const [rMin, rNat] = right.get_preferred_width(forHeight);
+        const [bMin, bNat] = body.get_preferred_width(forHeight);
+        return {left, body, right, min: Math.max(lMin, rMin), nat: Math.max(lNat, rNat), bMin, bNat};
+    }
+
+    vfunc_get_preferred_width(container, forHeight) {
+        const w = this._sides(container, forHeight);
+        return [2 * w.min + w.bMin, 2 * w.nat + w.bNat];
+    }
+
+    vfunc_get_preferred_height(container, forWidth) {
+        const w = this._sides(container, -1);
+        const side = forWidth < 0 ? -1 : Math.max(0, (forWidth - w.bNat) / 2);
+        let min = 0, nat = 0;
+        for (const [child, width] of [[w.left, side], [w.body, w.bNat], [w.right, side]]) {
+            const [m, n] = child.get_preferred_height(width);
+            min = Math.max(min, m);
+            nat = Math.max(nat, n);
+        }
+        return [min, nat];
+    }
+
+    vfunc_allocate(container, box) {
+        const w = this._sides(container, -1);
+        const height = box.get_height();
+        const side = Math.max(0, (box.get_width() - w.bNat) / 2);
+        let x = box.x1;     // the box is the content box: it starts after the padding
+        for (const [child, width] of [[w.left, side], [w.body, w.bNat], [w.right, side]]) {
+            const childBox = new Clutter.ActorBox();
+            childBox.set_origin(x, box.y1);
+            childBox.set_size(width, height);
+            child.allocate(childBox);
+            x += width;
+        }
+    }
+});
 
 export function staticItem(child, styleClass = null) {
     const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false, style_class: styleClass});
@@ -151,7 +198,12 @@ export class ContentRenderer {
 
     // Layout: laptop sketch – slots sit at their real position.
     _laptop(slots, findings, sides) {
-        const row = new St.BoxLayout({style_class: 'fpa-laptop', x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+        const row = new St.Widget({
+            style_class: 'fpa-laptop',
+            layout_manager: new EqualSidesLayout(),
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
         const side = (ids, left) => {
             const col = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-laptop-side', x_expand: true});
             for (const s of ids) {
@@ -163,7 +215,10 @@ export class ContentRenderer {
                     x_align: left ? Clutter.ActorAlign.END : Clutter.ActorAlign.START,
                 });
                 const text = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-chip-text'});
-                text.add_child(label(this._name(slot), `fpa-chip-name fpa-${status}`));
+                const name = label(this._name(slot), `fpa-chip-name fpa-${status}`, {wrap: true});
+                if (left)
+                    name.clutter_text.line_alignment = Pango.Alignment.RIGHT;
+                text.add_child(name);
                 const sub = this._subline(slot, 'fpa-chip-detail');
                 if (sub) {
                     sub.x_align = left ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
@@ -201,7 +256,7 @@ export class ContentRenderer {
             const row = new St.BoxLayout({style_class: 'fpa-list-row', x_expand: true});
             row.add_child(label(`${s} ${positionGlyph(s, sides)}`, 'fpa-list-pos'));
             row.add_child(this._cardIcon(slot, status));
-            row.add_child(label(this._name(slot), `fpa-list-name${slot.card ? '' : ' fpa-dim'}`));
+            row.add_child(label(this._name(slot), `fpa-list-name${slot.card ? '' : ' fpa-dim'}`, {wrap: true}));
             const sub = this._subline(slot, 'fpa-list-detail');
             if (sub)
                 row.add_child(sub);
@@ -227,6 +282,7 @@ export class ContentRenderer {
     // Layout: flat tiles, left and right side as columns.
     _tiles(slots, findings, sides) {
         const grid = new St.BoxLayout({style_class: 'fpa-tiles', x_expand: true});
+        grid.layout_manager.homogeneous = true;     // both columns as wide as the wider one
         for (const column of [sides.left, sides.right]) {
             const col = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-tiles-col'});
             for (const s of column) {
@@ -239,7 +295,7 @@ export class ContentRenderer {
                 tile.add_child(icon);
                 // Vertically centred: a lone name sits in the middle, with a second line it moves up.
                 const text = new St.BoxLayout({orientation: VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-                text.add_child(label(this._name(slot), `fpa-tile-name${slot.card ? '' : ' fpa-dim'}`));
+                text.add_child(label(this._name(slot), `fpa-tile-name${slot.card ? '' : ' fpa-dim'}`, {wrap: true}));
                 const sub = this._subline(slot, 'fpa-tile-detail');
                 if (sub)
                     text.add_child(sub);

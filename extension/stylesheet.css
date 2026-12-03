@@ -118,6 +118,7 @@
 
 .fpa-chip-name {
     font-weight: bold;
+    max-width: 10em;    /* longer names (e.g. USB devices) wrap instead of widening the menu */
 }
 
 .fpa-chip-name.fpa-ok,
@@ -177,6 +178,7 @@
 
 .fpa-list-name {
     font-weight: bold;
+    max-width: 10em;    /* longer names (e.g. USB devices) wrap instead of widening the menu */
 }
 
 .fpa-list-detail {
@@ -219,6 +221,7 @@
 
 .fpa-tile-name {
     font-weight: bold;
+    max-width: 10em;    /* longer names (e.g. USB devices) wrap instead of widening the menu */
 }
 
 .fpa-tile-detail {

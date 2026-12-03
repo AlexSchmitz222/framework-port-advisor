@@ -311,7 +311,7 @@ UI_LANG=de_DE.UTF-8 tools/preview.sh menu-de.png "1=hdmi 2=usb-a"              #
 ```
 
 Cards for scenarios: `empty`, `hdmi`, `hdmi-alt` (no USB device), `usb-a`, `ethernet`,
-`sd`, `charger`, `device`. More options are documented at the top of `tools/preview.sh`.
+`sd`, `charger`, `device`, `usb-mouse` (USB-A card with a long device name). More options are documented at the top of `tools/preview.sh`.
 
 **Shell log**: `journalctl -f -o cat /usr/bin/gnome-shell`
 

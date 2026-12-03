@@ -10,7 +10,8 @@ Values follow the measurements in diagnostics/probe-20261128-221915.
 Port mapping and DMI name come from extension/models/<MODEL-ID>.json
 (default: laptop13-amd7040). MODEL-ID "unknown" creates a device without a profile.
 
-Cards: empty, hdmi, hdmi-alt (HDMI without USB device), usb-a, ethernet, sd, charger, device
+Cards: empty, hdmi, hdmi-alt (HDMI without USB device), usb-a, ethernet, sd, charger, device,
+       usb-mouse (USB-A card with a mouse that has a long product name)
 """
 
 import json
@@ -19,7 +20,7 @@ import sys
 from pathlib import Path
 
 MODELS = Path(__file__).resolve().parent.parent / "extension" / "models"
-CARDS = {"empty", "hdmi", "hdmi-alt", "usb-a", "ethernet", "sd", "charger", "device"}
+CARDS = {"empty", "hdmi", "hdmi-alt", "usb-a", "ethernet", "sd", "charger", "device", "usb-mouse"}
 
 
 def load_model(model_id: str) -> dict:
@@ -80,7 +81,9 @@ def build(root: Path, layout: dict[int, str], model: dict) -> None:
             write(partner / "usb_power_delivery/sink-capabilities/1:fixed_supply/operational_current", "3000mA")
         usb = {"hdmi": ("32ac", "0002", "HDMI Expansion Card", "12", "2.01", usb2),
                "ethernet": ("0bda", "8156", "USB 10/100/1G/2.5G LAN", "5000", "3.20", usb3),
-               "sd": ("32ac", "0009", "SD Expansion Card", "5000", "3.20", usb3)}.get(card)
+               "sd": ("32ac", "0009", "SD Expansion Card", "5000", "3.20", usb3),
+               "usb-mouse": ("046d", "c08a", "Logitech MX Vertical Advanced Ergonomic Mouse", "12", "2.00",
+                             usb2)}.get(card)
         if usb:
             vid, pid, product, speed, version, (bus, p) = usb
             dev = root / f"bus/usb/devices/{bus}-{p}"

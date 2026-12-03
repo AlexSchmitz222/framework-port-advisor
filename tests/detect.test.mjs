@@ -92,7 +92,7 @@ test('unknown USB device behind a card', () => {
     const r = detect(snap({port1: source()}, [{name: '1-1', id: '0781:5581', product: 'Ultra', speed: '480', rootPort: 'usb1-port1'}]));
     assert.equal(r.slots[4].card, 'unknown');
     assert.equal(r.slots[4].name, 'Ultra');
-    assert.equal(r.slots[4].guess, true);
+    assert.equal(r.slots[4].guess, false);   // named by the device itself, no '?'
 });
 
 test('overall: HDMI in 2, USB-A in 1 → suggest swapping', () => {

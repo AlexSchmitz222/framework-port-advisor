@@ -5,7 +5,7 @@
   "shell-version": [
     "50"
   ],
-  "version-name": "0.4.1",
+  "version-name": "0.4.2",
   "settings-schema": "org.gnome.shell.extensions.framework-port-advisor",
   "gettext-domain": "framework-port-advisor@alexschmitz222.github.io",
   "url": "https://github.com/AlexSchmitz222/framework-port-advisor"

@@ -116,7 +116,7 @@ export function detect(snapshot, model, memory = {}) {
             card = 'unknown';
             kind = 'usb-device';
             name = devs[0].product;         // e.g. 'Ultra' – more telling than 'USB device'
-            guess = true;
+            // Not a guess: the device reported its own name over USB.
         } else if (device.requestedMa && device.requestedMa < DISPLAY_CARD_MAX_MA) {
             card = kind = 'hdmi';
             guess = true;
