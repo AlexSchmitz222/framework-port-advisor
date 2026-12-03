@@ -2,8 +2,15 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Checks that this extension follows the shared conventions (see the README, "Development").
 
-    tools/check_conventions.py          run by tools/build.sh test; exits 1 on any problem
-    tools/check_conventions.py <dir>    check another extension's repository
+    tools/check_conventions.py                 run by tools/build.sh test; exits 1 on any problem
+    tools/check_conventions.py <dir>           check another extension's repository
+    tools/check_conventions.py --sync [<dir>]  copy the shared files from the template into
+                                               the project, then check it
+
+--sync only ever copies from the template into the project. It keeps what may differ per
+project: the hook block of tools/build.sh, the EXPECTED line of tests/gnome/prefs_smoke.js
+and the project's license (SPDX line; from the project's file, else package.json). To
+improve a shared file, change it in the template first, then run --sync in every project.
 
 Checks:
   shared    the shared files equal the template project's (framework-port-advisor):
@@ -33,7 +40,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent).resolve()
+SYNC = "--sync" in sys.argv[1:]
+_ARGS = [a for a in sys.argv[1:] if a != "--sync"]
+ROOT = Path(_ARGS[0] if _ARGS else Path(__file__).parent.parent).resolve()
 EXT = ROOT / "extension"
 OWNER = "AlexSchmitz222"
 UUID_DOMAIN = "alexschmitz222.github.io"
@@ -49,6 +58,21 @@ REQUIRED = ["extension/extension.js", "extension/prefs.js", "extension/metadata.
 FORBIDDEN = ["install.sh", "uninstall.sh", "build.sh", "build"]
 SPDX_SUFFIXES = {".js", ".mjs", ".py", ".sh", ".css", ".xml"}
 HOOKS = re.compile(r"# ---- project-specific hooks.*?\n# -{20,}\n", re.S)
+EXPECTED = re.compile(r"^const EXPECTED = .*$", re.M)
+# The license line of the file header: a comment within the first three lines
+SPDX = re.compile(r"^((?:#|//|/\*|<!--)\s*SPDX-License-Identifier: )(\S+)", re.M)
+
+
+def header_license(text: str) -> str | None:
+    m = SPDX.search("".join(text.splitlines(True)[:3]))
+    return m.group(2) if m else None
+
+
+def with_license(text: str, license_: str) -> str:
+    """`text` with the license of its header line replaced; the rest is left alone."""
+    lines = text.splitlines(True)
+    head = SPDX.sub(lambda m: m.group(1) + license_, "".join(lines[:3]), count=1)
+    return head + "".join(lines[3:])
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -58,8 +82,8 @@ def normalized(path: Path, name: str) -> str:
     if name == "tools/build.sh":
         text = HOOKS.sub("", text)
     if name == "tests/gnome/prefs_smoke.js":
-        text = re.sub(r"^const EXPECTED = .*$", "", text, flags=re.M)
-    return re.sub(r"SPDX-License-Identifier: \S+", "SPDX-License-Identifier: …", text)
+        text = EXPECTED.sub("", text)
+    return with_license(text, "…")
 
 
 def find_template() -> Path | None:
@@ -200,7 +224,43 @@ def check_git() -> list[str]:
     return [] if branch == "main" or has_main else [f"branch is {branch!r}, the default branch is main"]
 
 
+def sync() -> int:
+    """Copies the shared files from the template, keeping the per-project parts."""
+    template = find_template()
+    if template is None:
+        print("template project not found – set $EXTENSION_TEMPLATE", file=sys.stderr)
+        return 1
+    if template == ROOT:
+        print("this is the template; nothing to sync")
+        return 0
+    package = ROOT / "package.json"
+    default_license = json.loads(package.read_text()).get("license") if package.is_file() else None
+    for name in SHARED:
+        source, target = template / name, ROOT / name
+        text = source.read_text()
+        old = target.read_text() if target.is_file() else None
+        if old is not None:
+            if name == "tools/build.sh" and (hook := HOOKS.search(old)):
+                text = HOOKS.sub(lambda _: hook.group(0), text, count=1)
+            if name == "tests/gnome/prefs_smoke.js" and (line := EXPECTED.search(old)):
+                text = EXPECTED.sub(lambda _: line.group(0), text, count=1)
+        license_ = (header_license(old) if old else None) or default_license
+        if license_:
+            text = with_license(text, license_)
+        if text == old:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+        target.chmod(source.stat().st_mode & 0o777)
+        print(f"  updated {name}" if old is not None else f"  added {name}")
+        if name == "tests/gnome/prefs_smoke.js" and old is None:
+            print("    set its EXPECTED line to this project's page and group titles")
+    return 0
+
+
 def main() -> int:
+    if SYNC and sync() != 0:
+        return 1
     meta = json.loads((EXT / "metadata.json").read_text()) if (EXT / "metadata.json").is_file() else {}
     package = json.loads((ROOT / "package.json").read_text()) if (ROOT / "package.json").is_file() else {}
     skip = package.get("conventions", {}).get("skip", {})
