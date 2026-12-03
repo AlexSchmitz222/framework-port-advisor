@@ -279,33 +279,38 @@ export class ContentRenderer {
         return list;
     }
 
-    // Layout: flat tiles, left and right side as columns.
+    // Layout: flat tiles, left and right side as columns. Built row by row, so the two
+    // slots of a row always share one height; every row is split into equal halves, so
+    // both columns are as wide as the wider one.
     _tiles(slots, findings, sides) {
-        const grid = new St.BoxLayout({style_class: 'fpa-tiles', x_expand: true});
-        grid.layout_manager.homogeneous = true;     // both columns as wide as the wider one
-        for (const column of [sides.left, sides.right]) {
-            const col = new St.BoxLayout({orientation: VERTICAL, x_expand: true, style_class: 'fpa-tiles-col'});
-            for (const s of column) {
-                const slot = slots[s];
-                const status = slotStatus(slot, findings.filter(f => f.slot === s));
-                const tile = new St.BoxLayout({style_class: `fpa-tile fpa-tile-${status}`, x_expand: true});
-                tile.add_child(label(String(s), 'fpa-tile-num'));
-                const icon = this._cardIcon(slot, status);
-                icon.y_align = Clutter.ActorAlign.CENTER;
-                tile.add_child(icon);
-                // Vertically centred: a lone name sits in the middle, with a second line it moves up.
-                const text = new St.BoxLayout({orientation: VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-                text.add_child(label(this._name(slot), `fpa-tile-name${slot.card ? '' : ' fpa-dim'}`, {wrap: true}));
-                const sub = this._subline(slot, 'fpa-tile-detail');
-                if (sub)
-                    text.add_child(sub);
-                tile.add_child(text);
-                tile.add_child(new St.Widget({style_class: `fpa-dot fpa-dot-${status}`, y_align: Clutter.ActorAlign.CENTER}));
-                col.add_child(tile);
-            }
-            grid.add_child(col);
+        const grid = new St.BoxLayout({orientation: VERTICAL, style_class: 'fpa-tiles', x_expand: true});
+        const rows = Math.max(sides.left.length, sides.right.length);
+        for (let i = 0; i < rows; i++) {
+            const row = new St.BoxLayout({style_class: 'fpa-tiles-row', x_expand: true});
+            row.layout_manager.homogeneous = true;
+            for (const s of [sides.left[i], sides.right[i]])
+                row.add_child(s === undefined ? new St.Widget({x_expand: true}) : this._tile(s, slots[s], findings));
+            grid.add_child(row);
         }
         return grid;
+    }
+
+    _tile(s, slot, findings) {
+        const status = slotStatus(slot, findings.filter(f => f.slot === s));
+        const tile = new St.BoxLayout({style_class: `fpa-tile fpa-tile-${status}`, x_expand: true});
+        tile.add_child(label(String(s), 'fpa-tile-num'));
+        const icon = this._cardIcon(slot, status);
+        icon.y_align = Clutter.ActorAlign.CENTER;
+        tile.add_child(icon);
+        // Vertically centred: a lone name sits in the middle, with a second line it moves up.
+        const text = new St.BoxLayout({orientation: VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        text.add_child(label(this._name(slot), `fpa-tile-name${slot.card ? '' : ' fpa-dim'}`, {wrap: true}));
+        const sub = this._subline(slot, 'fpa-tile-detail');
+        if (sub)
+            text.add_child(sub);
+        tile.add_child(text);
+        tile.add_child(new St.Widget({style_class: `fpa-dot fpa-dot-${status}`, y_align: Clutter.ActorAlign.CENTER}));
+        return tile;
     }
 }
 

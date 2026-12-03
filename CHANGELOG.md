@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-03
+
+### Changed
+
+- Tiles layout: the two slots of a row always share the same height, even when one name
+  wraps onto several lines.
+
 ## [0.4.2] - 2026-12-03
 
 ### Changed
@@ -70,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First GNOME Shell extension: card detection, panel menu, notifications.
 - Diagnosis and probe tools, rule table.
 
+[0.4.3]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/AlexSchmitz222/framework-port-advisor/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/AlexSchmitz222/framework-port-advisor/releases/tag/v0.4.0
