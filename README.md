@@ -322,7 +322,7 @@ Cards for scenarios: `empty`, `hdmi`, `hdmi-alt` (no USB device), `usb-a`, `ethe
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
 
-The logo (`docs/logo.svg`) uses the icon "usb-c-port" from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, Apache-2.0.
+The logo (`docs/logo.svg`) and the icons in `extension/icons/` come from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, Apache-2.0 (the logo uses "usb-c-port"); the DisplayPort icon is drawn in the same style, as there is none.
 
 ## Sources
 

@@ -18,3 +18,5 @@ This project is the template for the shared files (`tools/build.sh`, `tools/i18n
   Einstellungen-Knopf", "Logo"): `gnome/settingsButton.js` is the same file in all of the
   author's extensions (only the SPDX line differs) but not a synced shared file – change it
   in all of them at once. Logo source: `docs/logo.svg` (Material Design Icons, Apache-2.0).
+- The icons in `extension/icons/` are Material Design Icons (Pictogrammers, Apache-2.0) or
+  drawn in their style; generated with an SVG header naming the source – keep it that way.
