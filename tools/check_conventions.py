@@ -18,6 +18,7 @@ Checks:
             eslint.config.js, .gitignore, tests/gnome/prefs_smoke.js (without EXPECTED);
             license lines are ignored, so a GPL-3.0 fork can share them
   layout    required files and folders, no install.sh / uninstall.sh
+  logo      docs/logo.svg exists and the README starts with it
   metadata  uuid, settings-schema, gettext-domain, url, version-name (SemVer), no "version"
   spdx      every source file names its license in the first three lines
   core      extension/core/ imports nothing from GNOME (gi://, resource://)
@@ -147,6 +148,22 @@ def check_layout() -> list[str]:
     return problems
 
 
+LOGO_LINE = '<img src="docs/logo.svg" alt="" width="96" align="right">'
+
+
+def check_logo() -> list[str]:
+    problems = []
+    logo = ROOT / "docs" / "logo.svg"
+    if not logo.is_file():
+        problems.append("docs/logo.svg is missing (Pictogrammers icon on a rounded tile)")
+    elif "<svg" not in logo.read_text():
+        problems.append("docs/logo.svg is not an SVG")
+    readme = ROOT / "README.md"
+    if readme.is_file() and readme.read_text().split("\n", 1)[0] != LOGO_LINE:
+        problems.append(f"README.md should start with {LOGO_LINE}")
+    return problems
+
+
 def check_metadata(meta: dict, name: str) -> list[str]:
     uuid = f"{name}@{UUID_DOMAIN}"
     want = {
@@ -270,6 +287,7 @@ def main() -> int:
     checks = {
         "shared": check_shared,
         "layout": check_layout,
+        "logo": check_logo,
         "metadata": lambda: check_metadata(meta, name),
         "spdx": check_spdx,
         "core": check_core,

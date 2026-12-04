@@ -16,6 +16,7 @@ import {_} from '../core/i18n.js';
 import {SEVERITY} from '../core/rules.js';
 import {summary, worstSeverity} from '../core/present.js';
 import {ContentRenderer, buildPanelPorts} from './ui.js';
+import {addMenuHeader, addToQuickMenuHeader, headerRow, settingsButton} from './settingsButton.js';
 
 export const Indicator = GObject.registerClass(
 class FpaIndicator extends PanelMenu.Button {
@@ -34,6 +35,10 @@ class FpaIndicator extends PanelMenu.Button {
         this.add_child(this._box);
 
         this.menu.box.add_style_class_name('fpa-menu');
+        addMenuHeader(this.menu, headerRow('fpa', 'Framework Port Advisor', () => {
+            this.menu.close();
+            this._ext.openPreferences();
+        }));
         this._content = new PopupMenu.PopupMenuSection();
         this.menu.addMenuItem(this._content);
 
@@ -65,12 +70,7 @@ class FpaIndicator extends PanelMenu.Button {
         if (portsMode)
             buildPanelPorts(this._ext, this._ports, slots, findings, this._settings.get_string('panel-style'), sides);
 
-        this._renderer.fill(this._content, this._result, {
-            onSettings: () => {
-                this.menu.close();
-                this._ext.openPreferences();
-            },
-        });
+        this._renderer.fill(this._content, this._result);
     }
 });
 
@@ -91,7 +91,11 @@ class FpaQuickToggle extends QuickMenuToggle {
         // Highlighted ("on") while there is a problem; clicking opens the menu.
         this.connect('clicked', () => this.menu.open());
 
-        this.menu.setHeader(ext.gicon('fpa-laptop'), _('Expansion cards'), '');
+        this.menu.setHeader(ext.gicon('fpa-laptop'), 'Framework Port Advisor', '');
+        addToQuickMenuHeader(this.menu, settingsButton('fpa', () => {
+            Main.panel.closeQuickSettings();
+            this._ext.openPreferences();
+        }));
         this._content = new PopupMenu.PopupMenuSection();
         this.menu.addMenuItem(this._content);
 
@@ -114,13 +118,8 @@ class FpaQuickToggle extends QuickMenuToggle {
         this.title = _('Ports');
         this.subtitle = text;
         this.checked = Boolean(this._result.hasProblems);
-        this.menu.setHeader(this._ext.gicon('fpa-laptop'), _('Expansion cards'), text);
-        this._renderer.fill(this._content, this._result, {
-            onSettings: () => {
-                Main.panel.closeQuickSettings();
-                this._ext.openPreferences();
-            },
-        });
+        this.menu.setHeader(this._ext.gicon('fpa-laptop'), 'Framework Port Advisor', text);
+        this._renderer.fill(this._content, this._result);
     }
 });
 

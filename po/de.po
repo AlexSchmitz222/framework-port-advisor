@@ -527,23 +527,23 @@ msgstr "Verlauf löschen"
 msgid "No entries yet"
 msgstr "Noch keine Einträge"
 
-#: extension/gnome/ui.js:113
+#: extension/gnome/settingsButton.js:19
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: extension/gnome/ui.js:114
 msgid "This model is not supported yet"
 msgstr "Dieses Modell wird noch nicht unterstützt"
 
-#: extension/gnome/ui.js:115
+#: extension/gnome/ui.js:116
 msgid "A profile can be created with tools/probe.py – see the README."
 msgstr "Ein Profil lässt sich mit tools/probe.py erstellen – siehe README."
 
-#: extension/gnome/ui.js:140
+#: extension/gnome/ui.js:141
 msgid "Everything is in the right place"
 msgstr "Alles optimal gesteckt"
 
-#: extension/gnome/ui.js:143
+#: extension/gnome/ui.js:144
 #, c-format
 msgid "Last standby: %s"
 msgstr "Standby zuletzt: %s"
-
-#: extension/gnome/ui.js:185
-msgid "Settings"
-msgstr "Einstellungen"

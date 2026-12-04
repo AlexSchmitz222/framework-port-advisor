@@ -265,7 +265,15 @@
     spacing: 8px;
 }
 
-/* Gear button: like mpris-label (.mpris-label-card-settings) */
+/* Header (name and settings button): the same in all of the author's extensions */
+.fpa-header {
+    padding: 4px 6px 6px 12px;
+}
+
+.fpa-header-title {
+    font-weight: bold;
+}
+
 .fpa-settings-button {
     padding: 4px;
     border-radius: 99px;

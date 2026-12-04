@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96" align="right">
+
 # Framework Port Advisor
 
 A GNOME Shell extension for Framework Laptops: it shows which expansion card sits in which
@@ -86,7 +88,7 @@ inferred from its power behaviour (see [Card detection](#card-detection)). Yello
 "max 1.5 A": the slot currently offers only 1.5 A; "3 A": a device currently gets more
 than 1.5 A here.
 
-The gear in the menu opens the preferences
+The gear in the menu header opens the preferences
 (or `gnome-extensions prefs framework-port-advisor@alexschmitz222.github.io`):
 
 **General**
@@ -319,6 +321,8 @@ Cards for scenarios: `empty`, `hdmi`, `hdmi-alt` (no USB device), `usb-a`, `ethe
 ## License
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
+
+The logo (`docs/logo.svg`) uses the icon "usb-c-port" from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, Apache-2.0.
 
 ## Sources
 

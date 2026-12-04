@@ -96,7 +96,7 @@ function positionGlyph(s, sides) {
 
 /**
  * Builds the menu content (slots, findings, standby line) into a PopupMenuSection.
- * onSettings: callback for the gear button; without it no gear is shown.
+ * The settings button sits in the menu header (gnome/settingsButton.js).
  */
 export class ContentRenderer {
     constructor(ext, settings) {
@@ -104,7 +104,7 @@ export class ContentRenderer {
         this._settings = settings;
     }
 
-    fill(section, result, {onSettings = null} = {}) {
+    fill(section, result) {
         const {slots, findings, layout, standby, sides} = result;
         section.removeAll();
 
@@ -113,7 +113,7 @@ export class ContentRenderer {
             box.add_child(label(_('This model is not supported yet'), 'fpa-unsupported-title', {wrap: true}));
             box.add_child(label(result.unsupported, 'fpa-note', {wrap: true}));
             box.add_child(label(_('A profile can be created with tools/probe.py – see the README.'), 'fpa-note', {wrap: true}));
-            section.addMenuItem(staticItem(this._card(box, onSettings), 'fpa-card-item'));
+            section.addMenuItem(staticItem(this._card(box), 'fpa-card-item'));
             return;
         }
 
@@ -126,7 +126,7 @@ export class ContentRenderer {
         else
             view = this._tiles(slots, findings, sides);
         view.x_expand = true;
-        section.addMenuItem(staticItem(this._card(view, onSettings), 'fpa-card-item'));
+        section.addMenuItem(staticItem(this._card(view), 'fpa-card-item'));
 
         const recommend = this._settings.get_boolean('recommendations');
         // The list layout already shows slot findings in their row.
@@ -146,12 +146,10 @@ export class ContentRenderer {
             section.addMenuItem(staticItem(box, 'fpa-card-item'));
     }
 
-    /** Content row with the gear as last element, aligned to the top (like mpris-label). */
-    _card(content, onSettings) {
+    /** Content row of the menu. */
+    _card(content) {
         const card = new St.BoxLayout({style_class: 'fpa-card', x_expand: true});
         card.add_child(content);
-        if (onSettings)
-            card.add_child(this._settingsButton(onSettings));
         return card;
     }
 
@@ -174,18 +172,6 @@ export class ContentRenderer {
         if (slot.current)
             box.add_child(label(slot.current.text, `${styleClass} fpa-current-${slot.current.level}`));
         return box;
-    }
-
-    _settingsButton(onSettings) {
-        const button = new St.Button({
-            style_class: 'fpa-settings-button',
-            child: new St.Icon({icon_name: 'emblem-system-symbolic'}),
-            y_align: Clutter.ActorAlign.START,
-            can_focus: true,
-            accessible_name: _('Settings'),
-        });
-        button.connect('clicked', onSettings);
-        return button;
     }
 
     _cardIcon(slot, status) {
