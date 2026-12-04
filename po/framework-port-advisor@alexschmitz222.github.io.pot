@@ -73,6 +73,10 @@ msgid_plural "(+%d more)"
 msgstr[0] ""
 msgstr[1] ""
 
+#: extension/core/present.js:70
+msgid "Show Framework Port Advisor"
+msgstr ""
+
 #: extension/core/rules.js:26
 msgid "Storage"
 msgstr ""
@@ -519,23 +523,23 @@ msgstr ""
 msgid "No entries yet"
 msgstr ""
 
-#: extension/gnome/ui.js:66
+#: extension/gnome/ui.js:113
 msgid "This model is not supported yet"
 msgstr ""
 
-#: extension/gnome/ui.js:68
+#: extension/gnome/ui.js:115
 msgid "A profile can be created with tools/probe.py – see the README."
 msgstr ""
 
-#: extension/gnome/ui.js:93
+#: extension/gnome/ui.js:140
 msgid "Everything is in the right place"
 msgstr ""
 
-#: extension/gnome/ui.js:96
+#: extension/gnome/ui.js:143
 #, c-format
 msgid "Last standby: %s"
 msgstr ""
 
-#: extension/gnome/ui.js:138
+#: extension/gnome/ui.js:185
 msgid "Settings"
 msgstr ""

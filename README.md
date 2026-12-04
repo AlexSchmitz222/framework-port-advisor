@@ -21,6 +21,7 @@ mapping of Type-C ports to physical slots.
 - **Standby measurement**: battery drain per hour for each slot arrangement – shows what a
   USB-A card in the wrong slot actually costs
 - **History** of all plug events and problems (useful when talking to support)
+- **Keyboard shortcut** with [Quick Actions](https://github.com/AlexSchmitz222/quick-actions): open the advisor from the keyboard
 - **Translations**: English, German – follows the system language or can be set per extension
 
 ![Notification](docs/notification.png)

@@ -61,3 +61,10 @@ export function notificationContent(problems, {recommend = true} = {}) {
         slot: first.slot,
     };
 }
+
+// ---- actions for other extensions (Actions1, e.g. keyboard shortcuts in Quick Actions) ----
+
+export const ACTIONS_PROVIDER = 'FrameworkPortAdvisor';
+
+/** The offered actions: [[id, 'activate', label]]. Contract: Quick Actions, HACKING.md "Actions1". */
+export const advisorActions = () => [['open-menu', 'activate', _('Show Framework Port Advisor')]];

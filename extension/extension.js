@@ -15,7 +15,8 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {setTranslator} from './core/i18n.js';
 import {Advisor} from './core/advisor.js';
-import {notificationContent} from './core/present.js';
+import {ACTIONS_PROVIDER, advisorActions, notificationContent} from './core/present.js';
+import {ActionsService} from './gnome/actions.js';
 import {applyLanguage} from './gnome/language.js';
 import {loadModels} from './gnome/models.js';
 import {bootId, clock, fs, store} from './gnome/platform.js';
@@ -52,9 +53,11 @@ export default class FrameworkPortAdvisor extends Extension {
             'changed::language', () => {
                 applyLanguage(this, this._settings.get_string('language'));
                 this.refresh(true);     // all texts are produced per update, so this re-translates
+                this._actions?.changed();
             },
             this);
         this._syncQuickSettings();
+        this._startActions();
 
         this._pollId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, POLL_SECONDS, () => {
             this.refresh();
@@ -96,6 +99,8 @@ export default class FrameworkPortAdvisor extends Extension {
             this._udevId = 0;
         }
         this._settings.disconnectObject(this);
+        this._actions?.destroy();
+        this._actions = null;
         this._source?.destroy();
         this._source = null;
         this._quick?.destroy();
@@ -121,6 +126,34 @@ export default class FrameworkPortAdvisor extends Extension {
             Main.activateWindow(open);
         else
             super.openPreferences();
+    }
+
+    /** A keyboard shortcut in Quick Actions can open the advisor (core/present.js advisorActions). */
+    _startActions() {
+        try {
+            this._actions = new ActionsService(ACTIONS_PROVIDER, {
+                list: () => advisorActions(),
+                activate: id => {
+                    if (id !== 'open-menu')
+                        return false;
+                    this._openMenu();
+                    return true;
+                },
+            });
+        } catch (e) {
+            console.warn(`${NAME}: actions for other extensions are not available: ${e.message}`);
+            this._actions = null;
+        }
+    }
+
+    /** Opens the advisor where it is shown: its Quick Settings menu or the panel menu. */
+    _openMenu() {
+        if (this._quick) {
+            Main.panel.statusArea.quickSettings.menu.open();
+            this._quick.toggle.menu.open();
+        } else {
+            this._indicator.menu.toggle();
+        }
     }
 
     gicon(name) {

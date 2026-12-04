@@ -9,7 +9,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/core/advisor.js:71 extension/core/rules.js:28 extension/prefs.js:108
+#: extension/core/advisor.js:71 extension/core/rules.js:28 extension/gnome/prefsUi.js:114
 msgid "unknown"
 msgstr "unbekannt"
 
@@ -17,7 +17,7 @@ msgstr "unbekannt"
 msgid "Charger"
 msgstr "Netzteil"
 
-#: extension/core/detect.js:39 extension/prefs.js:110
+#: extension/core/detect.js:39 extension/gnome/prefsUi.js:116
 msgid "Device"
 msgstr "Gerät"
 
@@ -76,6 +76,10 @@ msgid "(+%d more)"
 msgid_plural "(+%d more)"
 msgstr[0] "(+%d weiteres)"
 msgstr[1] "(+%d weitere)"
+
+#: extension/core/present.js:70
+msgid "Show Framework Port Advisor"
+msgstr "Framework Port Advisor anzeigen"
 
 #: extension/core/rules.js:26
 msgid "Storage"
@@ -284,262 +288,262 @@ msgstr "Erweiterungskarten"
 msgid "Model not supported"
 msgstr "Modell nicht unterstützt"
 
-#: extension/gnome/ui.js:66
-msgid "This model is not supported yet"
-msgstr "Dieses Modell wird noch nicht unterstützt"
-
-#: extension/gnome/ui.js:68
-msgid "A profile can be created with tools/probe.py – see the README."
-msgstr "Ein Profil lässt sich mit tools/probe.py erstellen – siehe README."
-
-#: extension/gnome/ui.js:93
-msgid "Everything is in the right place"
-msgstr "Alles optimal gesteckt"
-
-#: extension/gnome/ui.js:96
-#, c-format
-msgid "Last standby: %s"
-msgstr "Standby zuletzt: %s"
-
-#: extension/gnome/ui.js:138
-msgid "Settings"
-msgstr "Einstellungen"
-
-#: extension/prefs.js:22
+#: extension/gnome/prefsUi.js:21
 msgid "Tiles"
 msgstr "Kacheln"
 
-#: extension/prefs.js:23
+#: extension/gnome/prefsUi.js:22
 msgid "Laptop sketch"
 msgstr "Laptop-Skizze"
 
-#: extension/prefs.js:24
+#: extension/gnome/prefsUi.js:23
 msgid "Compact list"
 msgstr "Kompakte Liste"
 
-#: extension/prefs.js:27
+#: extension/gnome/prefsUi.js:26
 msgid "Plain"
 msgstr "Schlicht"
 
-#: extension/prefs.js:28
+#: extension/gnome/prefsUi.js:27
 msgid "Status dots"
 msgstr "Statuspunkte"
 
-#: extension/prefs.js:29
+#: extension/gnome/prefsUi.js:28
 msgid "Pill"
 msgstr "Pille"
 
 #. Translators: date/time format for history and standby entries, see GLib.DateTime.format()
-#: extension/prefs.js:39
+#: extension/gnome/prefsUi.js:38
 #, c-format
 msgid "%b %d, %H:%M"
 msgstr "%d.%m., %H:%M"
 
-#: extension/prefs.js:47
+#: extension/gnome/prefsUi.js:46
 #, c-format
 msgid "Slot %d: %s"
 msgstr "Slot %d: %s"
 
-#: extension/prefs.js:49
+#: extension/gnome/prefsUi.js:48
 #, c-format
 msgid "Slot %d: %s removed"
 msgstr "Slot %d: %s entfernt"
 
-#: extension/prefs.js:51
+#: extension/gnome/prefsUi.js:50
 #, c-format
 msgid "Slot %d: %s plugged in"
 msgstr "Slot %d: %s eingesteckt"
 
-#: extension/prefs.js:52
+#: extension/gnome/prefsUi.js:51
 #, c-format
 msgid "Slot %d: %s → %s"
 msgstr "Slot %d: %s → %s"
 
-#: extension/prefs.js:71
+#: extension/gnome/prefsUi.js:77
 msgid "General"
 msgstr "Allgemein"
 
-#: extension/prefs.js:74
+#: extension/gnome/prefsUi.js:80
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: extension/prefs.js:75
+#: extension/gnome/prefsUi.js:81
 msgid "System language"
 msgstr "Systemsprache"
 
-#: extension/prefs.js:77
+#: extension/gnome/prefsUi.js:83
 msgid "Language"
 msgstr "Sprache"
 
-#: extension/prefs.js:78
+#: extension/gnome/prefsUi.js:84
 msgid "Applies to the menu immediately and to this window when reopened"
 msgstr "Gilt sofort für das Menü, für dieses Fenster nach erneutem Öffnen"
 
-#: extension/prefs.js:79
+#: extension/gnome/prefsUi.js:85
 msgid "Layout"
 msgstr "Layout"
 
-#: extension/prefs.js:79
+#: extension/gnome/prefsUi.js:85
 msgid "Arrangement of the slots in the menu"
 msgstr "Anordnung der Slots im Menü"
 
-#: extension/prefs.js:80
+#: extension/gnome/prefsUi.js:86
 msgid "Slots in the top bar"
 msgstr "Slots in der Leiste"
 
-#: extension/prefs.js:81
+#: extension/gnome/prefsUi.js:87
 msgid "Card icons of all slots instead of the laptop icon"
 msgstr "Kartensymbole aller Slots statt des Laptop-Symbols"
 
-#: extension/prefs.js:82
+#: extension/gnome/prefsUi.js:88
 msgid "Top bar style"
 msgstr "Stil in der Leiste"
 
-#: extension/prefs.js:83
+#: extension/gnome/prefsUi.js:89
 msgid "How the slots look in the top bar"
 msgstr "Wie die Slots in der Leiste aussehen"
 
-#: extension/prefs.js:86
+#: extension/gnome/prefsUi.js:92
 msgid "Quick Settings tile"
 msgstr "Kachel in den Schnelleinstellungen"
 
-#: extension/prefs.js:87
+#: extension/gnome/prefsUi.js:93
 msgid "Additional \"Ports\" tile next to Wi-Fi and Bluetooth, highlighted when there is a problem"
 msgstr "Zusätzliche Kachel „Ports“ neben WLAN und Bluetooth – hervorgehoben bei Problemen"
 
-#: extension/prefs.js:90
+#: extension/gnome/prefsUi.js:96
 msgid "Hints"
 msgstr "Hinweise"
 
-#: extension/prefs.js:91
+#: extension/gnome/prefsUi.js:97
 msgid "Recommendations"
 msgstr "Empfehlungen"
 
-#: extension/prefs.js:92
+#: extension/gnome/prefsUi.js:98
 msgid "Suggest a better slot, e.g. \"→ Slot 1 · 3 · 4\""
 msgstr "Besseren Slot vorschlagen, z. B. „→ Slot 1 · 3 · 4“"
 
-#: extension/prefs.js:93
+#: extension/gnome/prefsUi.js:99
 msgid "Suggest rearranging"
 msgstr "Umstecken vorschlagen"
 
-#: extension/prefs.js:94
+#: extension/gnome/prefsUi.js:100
 msgid "Best arrangement as a whole, e.g. \"Swap: slot 2 ↔ 1\""
 msgstr "Optimale Belegung als Ganzes, z. B. „Tauschen: Slot 2 ↔ 1“"
 
-#: extension/prefs.js:97
+#: extension/gnome/prefsUi.js:103
 msgid "Report stuck ports"
 msgstr "Hängende Ports melden"
 
-#: extension/prefs.js:98
+#: extension/gnome/prefsUi.js:104
 msgid "Warn when a slot offers less current without reason – usually fixed by disconnecting the battery in the BIOS. Always kept in the history."
 msgstr "Warnen, wenn ein Slot grundlos weniger Strom anbietet – hilft meist, den Akku im BIOS zu trennen. Im Verlauf wird es immer festgehalten."
 
-#: extension/prefs.js:99
+#: extension/gnome/prefsUi.js:105
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
-#: extension/prefs.js:100
+#: extension/gnome/prefsUi.js:106
 msgid "Notify when plugging in causes a new problem"
 msgstr "Melden, wenn beim Einstecken ein neues Problem entsteht"
 
-#: extension/prefs.js:112
+#: extension/gnome/prefsUi.js:118
 msgid "There is no profile for this model yet, so the extension gives no advice."
 msgstr "Für dieses Modell gibt es noch kein Profil – die Extension gibt deshalb keine Ratschläge."
 
-#: extension/prefs.js:113
+#: extension/gnome/prefsUi.js:119
 msgid "Not supported"
 msgstr "Nicht unterstützt"
 
-#: extension/prefs.js:115 extension/prefs.js:124
+#: extension/gnome/prefsUi.js:121 extension/gnome/prefsUi.js:130
 msgid "Own profile"
 msgstr "Eigenes Profil"
 
-#: extension/prefs.js:116
+#: extension/gnome/prefsUi.js:122
 #, c-format
 msgid "Create it with tools/probe.py and place it in %s (see the README)."
 msgstr "Mit tools/probe.py erstellen und unter %s ablegen (siehe README)."
 
-#: extension/prefs.js:124
+#: extension/gnome/prefsUi.js:130
 msgid "Bundled profile"
 msgstr "Mitgeliefertes Profil"
 
-#: extension/prefs.js:125
+#: extension/gnome/prefsUi.js:131
 #, c-format
 msgid "%d slot"
 msgid_plural "%d slots"
 msgstr[0] "%d Slot"
 msgstr[1] "%d Slots"
 
-#: extension/prefs.js:129
+#: extension/gnome/prefsUi.js:135
 msgid "Framework's port matrix"
 msgstr "Port-Matrix von Framework"
 
-#: extension/prefs.js:130
+#: extension/gnome/prefsUi.js:136
 #, c-format
 msgid "As of %s"
 msgstr "Stand %s"
 
-#: extension/prefs.js:132
+#: extension/gnome/prefsUi.js:138
 msgid "Open"
 msgstr "Öffnen"
 
-#: extension/prefs.js:174
+#: extension/gnome/prefsUi.js:180
 msgid "Standby"
 msgstr "Standby"
 
-#: extension/prefs.js:178
+#: extension/gnome/prefsUi.js:184
 msgid "Drain per arrangement"
 msgstr "Verbrauch je Belegung"
 
-#: extension/prefs.js:179
+#: extension/gnome/prefsUi.js:185
 msgid "Measured automatically during every standby on battery (at least 15 minutes)."
 msgstr "Wird bei jedem Standby im Akkubetrieb automatisch gemessen (mindestens 15 Minuten)."
 
-#: extension/prefs.js:184
+#: extension/gnome/prefsUi.js:190
 msgid "No measurements yet"
 msgstr "Noch keine Messungen"
 
-#: extension/prefs.js:185
+#: extension/gnome/prefsUi.js:191
 msgid "Just suspend the laptop as usual."
 msgstr "Einfach den Laptop wie gewohnt in den Standby schicken."
 
-#: extension/prefs.js:191
+#: extension/gnome/prefsUi.js:197
 #, c-format
 msgid "%d measurement"
 msgid_plural "%d measurements"
 msgstr[0] "%d Messung"
 msgstr[1] "%d Messungen"
 
-#: extension/prefs.js:198
+#: extension/gnome/prefsUi.js:204
 msgid "Latest measurements"
 msgstr "Letzte Messungen"
 
-#: extension/prefs.js:199
+#: extension/gnome/prefsUi.js:205
 msgid "Delete measurements"
 msgstr "Messungen löschen"
 
-#: extension/prefs.js:207
+#: extension/gnome/prefsUi.js:213
 #, c-format
 msgid "not counted: %s"
 msgstr "nicht gewertet: %s"
 
-#: extension/prefs.js:219
+#: extension/gnome/prefsUi.js:225
 msgid "History"
 msgstr "Verlauf"
 
-#: extension/prefs.js:221
+#: extension/gnome/prefsUi.js:227
 msgid "Plugging and problems"
 msgstr "Ein- und Ausstecken, Probleme"
 
-#: extension/prefs.js:222
+#: extension/gnome/prefsUi.js:228
 msgid "Useful e.g. to show a stuck slot to support."
 msgstr "Hilfreich, um z. B. einen hängenden Slot gegenüber dem Support zu belegen."
 
-#: extension/prefs.js:224
+#: extension/gnome/prefsUi.js:230
 msgid "Delete history"
 msgstr "Verlauf löschen"
 
-#: extension/prefs.js:227
+#: extension/gnome/prefsUi.js:233
 msgid "No entries yet"
 msgstr "Noch keine Einträge"
+
+#: extension/gnome/ui.js:113
+msgid "This model is not supported yet"
+msgstr "Dieses Modell wird noch nicht unterstützt"
+
+#: extension/gnome/ui.js:115
+msgid "A profile can be created with tools/probe.py – see the README."
+msgstr "Ein Profil lässt sich mit tools/probe.py erstellen – siehe README."
+
+#: extension/gnome/ui.js:140
+msgid "Everything is in the right place"
+msgstr "Alles optimal gesteckt"
+
+#: extension/gnome/ui.js:143
+#, c-format
+msgid "Last standby: %s"
+msgstr "Standby zuletzt: %s"
+
+#: extension/gnome/ui.js:185
+msgid "Settings"
+msgstr "Einstellungen"
