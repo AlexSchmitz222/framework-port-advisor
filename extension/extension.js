@@ -21,6 +21,7 @@ import {applyLanguage} from './gnome/language.js';
 import {loadModels} from './gnome/models.js';
 import {bootId, clock, fs, store} from './gnome/platform.js';
 import {Indicator, QuickIndicator} from './gnome/indicators.js';
+import {setIconsDir} from './gnome/icons.js';
 
 const NAME = 'Framework Port Advisor';
 const PREFS_APP_ID = 'org.gnome.Shell.Extensions';   // the service that shows extension preferences
@@ -30,6 +31,7 @@ const UDEV_SUBSYSTEMS = ['typec', 'usb', 'power_supply', 'thunderbolt'];
 
 export default class FrameworkPortAdvisor extends Extension {
     enable() {
+        setIconsDir(this.dir.get_child('icons'), 'fpa');
         this._settings = this.getSettings();
         applyLanguage(this, this._settings.get_string('language'));
         this._advisor = new Advisor({
@@ -112,6 +114,7 @@ export default class FrameworkPortAdvisor extends Extension {
         this._lastResult = null;
         this._gicons = null;
         setTranslator();
+        setIconsDir(null);
     }
 
     /**

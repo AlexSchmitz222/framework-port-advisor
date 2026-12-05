@@ -15,10 +15,14 @@ improve a shared file, change it in the template first, then run --sync in every
 Checks:
   shared    the shared files equal the template project's (framework-port-advisor):
             tools/build.sh (without its hook block), tools/i18n.py, this script,
-            eslint.config.js, .gitignore, tests/gnome/prefs_smoke.js (without EXPECTED);
+            eslint.config.js, .gitignore, tests/gnome/prefs_smoke.js (without EXPECTED),
+            extension/gnome/icons.js and extension/gnome/prefsCommon.js;
             license lines are ignored, so a GPL-3.0 fork can share them
   layout    required files and folders, no install.sh / uninstall.sh
-  logo      docs/logo.svg exists and the README starts with it
+  logo      docs/logo.svg exists, extension/icons/logo.svg is a copy, the README starts with it
+  icons     every '…-symbolic' icon named in the code is bundled in extension/icons/
+            (Pictogrammers), each SVG there names its license
+  prefs     the preferences window uses the shared frame (gnome/prefsCommon.js)
   metadata  uuid, settings-schema, gettext-domain, url, version-name (SemVer), no "version"
   spdx      every source file names its license in the first three lines
   core      extension/core/ imports nothing from GNOME (gi://, resource://)
@@ -50,7 +54,8 @@ UUID_DOMAIN = "alexschmitz222.github.io"
 TEMPLATE_NAME = "framework-port-advisor"
 
 SHARED = ["tools/build.sh", "tools/i18n.py", "tools/check_conventions.py",
-          "eslint.config.js", ".gitignore", "tests/gnome/prefs_smoke.js"]
+          "eslint.config.js", ".gitignore", "tests/gnome/prefs_smoke.js",
+          "extension/gnome/icons.js", "extension/gnome/prefsCommon.js"]
 REQUIRED = ["extension/extension.js", "extension/prefs.js", "extension/metadata.json",
             "extension/core", "extension/gnome", "extension/gnome/prefsUi.js",
             "tools/build.sh", "tools/i18n.py", "tests/gnome/prefs_smoke.js",
@@ -158,9 +163,47 @@ def check_logo() -> list[str]:
         problems.append("docs/logo.svg is missing (Pictogrammers icon on a rounded tile)")
     elif "<svg" not in logo.read_text():
         problems.append("docs/logo.svg is not an SVG")
+    else:
+        copy = EXT / "icons" / "logo.svg"
+        if not copy.is_file() or copy.read_bytes() != logo.read_bytes():
+            problems.append("extension/icons/logo.svg should be a copy of docs/logo.svg (preferences header)")
     readme = ROOT / "README.md"
     if readme.is_file() and readme.read_text().split("\n", 1)[0] != LOGO_LINE:
         problems.append(f"README.md should start with {LOGO_LINE}")
+    return problems
+
+
+SYMBOLIC = re.compile(r"['\"`]([a-z0-9][a-z0-9-]*-symbolic)['\"`]")
+
+
+def check_icons() -> list[str]:
+    problems = []
+    icons = EXT / "icons"
+    bundled = {p.stem for p in icons.glob("*.svg")} if icons.is_dir() else set()
+    named = set()
+    for js in EXT.rglob("*.js"):
+        named.update(SYMBOLIC.findall(js.read_text()))
+    for name in sorted(named):
+        if name not in bundled and not any(b.endswith(f"-{name}") for b in bundled):
+            problems.append(f"icon {name} is not bundled in extension/icons/ (Pictogrammers)")
+    for svg in sorted(icons.glob("*.svg")) if icons.is_dir() else []:
+        if "SPDX-License-Identifier" not in svg.read_text():
+            problems.append(f"{svg.relative_to(ROOT)} has no SPDX-License-Identifier")
+    return problems
+
+
+PREFS_CALLS = ["preparePreferences(", "addPage(", "addLanguageGroup("]
+
+
+def check_prefs() -> list[str]:
+    prefs = EXT / "gnome" / "prefsUi.js"
+    if not prefs.is_file():
+        return []
+    text = prefs.read_text()
+    problems = [f"gnome/prefsUi.js does not call {c[:-1]} (gnome/prefsCommon.js)"
+                for c in PREFS_CALLS if c not in text]
+    if "new Adw.PreferencesPage(" in text:
+        problems.append("gnome/prefsUi.js creates pages itself; use addPage() for the shared header")
     return problems
 
 
@@ -288,6 +331,8 @@ def main() -> int:
         "shared": check_shared,
         "layout": check_layout,
         "logo": check_logo,
+        "icons": check_icons,
+        "prefs": check_prefs,
         "metadata": lambda: check_metadata(meta, name),
         "spdx": check_spdx,
         "core": check_core,

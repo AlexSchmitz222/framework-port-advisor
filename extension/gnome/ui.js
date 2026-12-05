@@ -13,6 +13,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {_, format} from '../core/i18n.js';
 import {describeMoves, slotStatus, worstSeverity} from '../core/present.js';
 import {formatHours, formatRate} from '../core/standby.js';
+import {icon as namedIcon} from './icons.js';
 
 const VERTICAL = Clutter.Orientation.VERTICAL;
 
@@ -155,7 +156,7 @@ export class ContentRenderer {
 
     _row(iconName, styleClass, text, hint) {
         const row = new St.BoxLayout({style_class: `fpa-row ${styleClass}`, x_expand: true});
-        row.add_child(new St.Icon({icon_name: iconName, style_class: 'fpa-row-icon'}));
+        row.add_child(new St.Icon({gicon: namedIcon(iconName), style_class: 'fpa-row-icon'}));
         row.add_child(label(text, 'fpa-row-text', {wrap: true}));
         if (hint)
             row.add_child(label(hint, 'fpa-row-hint'));
@@ -255,7 +256,7 @@ export class ContentRenderer {
             }
             if (slot.card) {
                 right.add_child(new St.Icon({
-                    icon_name: STATUS_ICON[worst ?? 'ok'],
+                    gicon: namedIcon(STATUS_ICON[worst ?? 'ok']),
                     style_class: `fpa-status-icon fpa-${worst ?? 'ok'}`,
                 }));
             }

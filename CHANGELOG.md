@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-05
+
+### Changed
+
+- All icons the extension shows itself – including those that came from GNOME's icon theme
+  before (gear, play, volume, trash, …) – are Material Design Icons by Pictogrammers, bundled
+  in `extension/icons/`, so they look the same on every desktop theme. App and file icons
+  stay the theme's.
+- The preferences are built like those of the author's other extensions: every page starts
+  with the logo and the name and version of the extension; the first page is "General" and
+  ends with the language setting.
+- The language setting moved from "Appearance" into its own group at the end of "General";
+  the window is a bit larger (640×760, as in the author's other extensions).
+
 ## [0.6.1] - 2026-12-04
 
 ### Changed

@@ -2,19 +2,20 @@
 //
 // The header of a popup or menu – the same in all of the author's extensions: the
 // extension's name on the left, the settings button (gear) on the right. The gear is
-// GNOME's emblem-system-symbolic, 14 px, grey, with a round hover background.
+// Material Design Icons' cog (for GNOME's emblem-system-symbolic), 14 px, grey, with a round hover background.
 // Stylesheet: .<prefix>-header, .<prefix>-header-title, .<prefix>-settings-button.
 
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {_} from '../core/i18n.js';
+import {icon as namedIcon} from './icons.js';
 
 /** A gear button with the style class '<prefix>-settings-button'. */
 export function settingsButton(prefix, onClick) {
     const button = new St.Button({
         style_class: `${prefix}-settings-button`,
-        child: new St.Icon({icon_name: 'emblem-system-symbolic'}),
+        child: new St.Icon({gicon: namedIcon('emblem-system-symbolic')}),
         y_align: Clutter.ActorAlign.START,
         can_focus: true,
         accessible_name: _('Settings'),

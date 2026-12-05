@@ -13,7 +13,9 @@ import {STORE} from '../core/advisor.js';
 import {kindName} from '../core/detect.js';
 import {ORIGIN_USER, matchModel} from '../core/model.js';
 import {formatHours, formatRate, layoutLabel, reasonText, summarize} from '../core/standby.js';
-import {LANGUAGE_NAMES, applyLanguage, availableLanguages} from './language.js';
+import {applyLanguage} from './language.js';
+import {iconName} from './icons.js';
+import {addLanguageGroup, addPage, preparePreferences} from './prefsCommon.js';
 import {loadModels, userModelDir} from './models.js';
 import {fs, store} from './platform.js';
 
@@ -62,9 +64,12 @@ class PrefsBuilder {
 
     fill(window, settings) {
         applyLanguage(this._ext, settings.get_string('language'));
-        window.set_default_size(560, 640);
-        const pages = {general: this._generalPage(settings), standby: this._standbyPage(), history: this._historyPage()};
-        Object.values(pages).forEach(p => window.add(p));
+        preparePreferences(window, this._ext, 'fpa');
+        const pages = {
+            general: this._generalPage(window, settings),
+            standby: this._standbyPage(window),
+            history: this._historyPage(window),
+        };
         // Development hook: preselect a page for screenshots (tools/preview.sh).
         const start = GLib.getenv('FPA_PREFS_PAGE');
         if (pages[start])
@@ -73,15 +78,11 @@ class PrefsBuilder {
 
     // --- General ---------------------------------------------------------
 
-    _generalPage(settings) {
-        const page = new Adw.PreferencesPage({title: _('General'), icon_name: 'preferences-system-symbolic'});
+    _generalPage(window, settings) {
+        const page = addPage(window, this._ext, _('General'), 'preferences-system-symbolic');
         page.add(this._deviceGroup());
 
         const look = new Adw.PreferencesGroup({title: _('Appearance')});
-        const languages = [['', N_('System language')],
-            ...availableLanguages(this._ext).map(code => [code, LANGUAGE_NAMES[code] ?? code])];
-        look.add(this._combo(settings, 'language', languages, _('Language'),
-            _('Applies to the menu immediately and to this window when reopened')));
         look.add(this._combo(settings, 'popup-layout', LAYOUTS, _('Layout'), _('Arrangement of the slots in the menu')));
         look.add(this._switch(settings, 'panel-ports', _('Slots in the top bar'),
             _('Card icons of all slots instead of the laptop icon')));
@@ -105,6 +106,7 @@ class PrefsBuilder {
         hints.add(this._switch(settings, 'notifications', _('Notifications'),
             _('Notify when plugging in causes a new problem')));
         page.add(hints);
+        addLanguageGroup(page, settings, this._ext);
         return page;
     }
 
@@ -162,7 +164,7 @@ class PrefsBuilder {
 
     _clearButton(tooltip, file) {
         const button = new Gtk.Button({
-            icon_name: 'user-trash-symbolic',
+            icon_name: iconName('user-trash-symbolic'),
             valign: Gtk.Align.CENTER,
             tooltip_text: tooltip,
             css_classes: ['flat'],
@@ -176,8 +178,8 @@ class PrefsBuilder {
 
     // --- Standby ---------------------------------------------------------
 
-    _standbyPage() {
-        const page = new Adw.PreferencesPage({title: _('Standby'), icon_name: 'night-light-symbolic'});
+    _standbyPage(window) {
+        const page = addPage(window, this._ext, _('Standby'), 'night-light-symbolic');
         const records = store.load(STORE.STANDBY);
 
         const avg = new Adw.PreferencesGroup({
@@ -221,8 +223,8 @@ class PrefsBuilder {
 
     // --- History ---------------------------------------------------------
 
-    _historyPage() {
-        const page = new Adw.PreferencesPage({title: _('History'), icon_name: 'document-open-recent-symbolic'});
+    _historyPage(window) {
+        const page = addPage(window, this._ext, _('History'), 'document-open-recent-symbolic');
         const group = new Adw.PreferencesGroup({
             title: _('Plugging and problems'),
             description: _('Useful e.g. to show a stuck slot to support.'),
@@ -233,7 +235,7 @@ class PrefsBuilder {
             group.add(new Adw.ActionRow({title: _('No entries yet')}));
         for (const e of events) {
             const row = new Adw.ActionRow({title: eventText(e), subtitle: formatTime(e.time)});
-            row.add_prefix(new Gtk.Image({icon_name: EVENT_ICON[e.type] ?? 'dialog-information-symbolic'}));
+            row.add_prefix(new Gtk.Image({icon_name: iconName(EVENT_ICON[e.type] ?? 'dialog-information-symbolic')}));
             group.add(row);
         }
         page.add(group);
